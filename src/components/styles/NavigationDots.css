@@ -22,6 +22,8 @@
     outline: none;
     border: none;
     background: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
 }
 
 .dot {
@@ -68,6 +70,25 @@
     outline: none;
 }
 
+.nav-dot:active {
+    transform: scale(0.95);
+}
+
+/* Mobile touch feedback */
+@media (hover: none) and (pointer: coarse) {
+    .nav-dot {
+        cursor: pointer;
+    }
+
+    .nav-dot:active .dot {
+        transform: scale(0.8);
+    }
+
+    .nav-dot:active .dot.dot-active {
+        transform: scale(1.0);
+    }
+}
+
 .section-label {
     position: absolute;
     right: 30px;
@@ -111,19 +132,21 @@
     }
 
     .nav-dot {
-        width: 24px;
-        height: 24px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
     }
 
     .dot {
-        width: 14px;
-        height: 14px;
+        width: 16px;
+        height: 16px;
     }
 
     .section-label {
         font-size: 0.8rem;
         padding: 0.4rem 0.8rem;
-        right: 30px;
+        right: 50px;
     }
 }
 
@@ -134,18 +157,20 @@
     }
 
     .nav-dot {
-        width: 20px;
-        height: 20px;
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        min-height: 40px;
     }
 
     .dot {
-        width: 12px;
-        height: 12px;
+        width: 14px;
+        height: 14px;
     }
 
     .section-label {
         font-size: 0.7rem;
         padding: 0.3rem 0.6rem;
-        right: 25px;
+        right: 45px;
     }
 }

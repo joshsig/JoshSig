@@ -38,6 +38,7 @@ const NavigationDots = () => {
                         key={section.id}
                         className="nav-dot"
                         onClick={() => scrollToSection(index)}
+                        onTouchStart={() => scrollToSection(index)}
                         onMouseEnter={() => setHoveredDot(index)}
                         onMouseLeave={() => setHoveredDot(null)}
                         whileHover={{ scale: 1.2 }}
