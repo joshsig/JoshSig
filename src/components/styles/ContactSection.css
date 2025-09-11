@@ -37,13 +37,13 @@
 
 .contact-header {
     text-align: center;
-    margin-bottom: 4rem;
+    margin-bottom: 3rem;
 }
 
 .contact-header h2 {
-    font-size: 3.5rem;
+    font-size: 2.625rem;
     font-weight: 700;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     letter-spacing: -0.02em;
     color: #2c3e50;
     transition: color 0.3s ease;
@@ -64,7 +64,7 @@
 }
 
 .contact-header p {
-    font-size: 1.2rem;
+    font-size: 0.9rem;
     opacity: 0.8;
     font-weight: 300;
     color: #5a6c7d;
@@ -111,15 +111,15 @@
 .contact-method {
     display: flex;
     align-items: center;
-    padding: 1.5rem;
+    padding: 1.125rem;
     background: rgba(255, 255, 255, 0.8);
-    border-radius: 15px;
+    border-radius: 11.25px;
     text-decoration: none;
     color: #2c3e50;
     transition: all 0.3s ease;
     backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 3px 4.5px rgba(0, 0, 0, 0.1);
 }
 
 /* Dark mode */
@@ -143,22 +143,22 @@
 }
 
 .method-icon {
-    font-size: 2rem;
-    margin-right: 1.5rem;
-    min-width: 60px;
+    font-size: 1.5rem;
+    margin-right: 1.125rem;
+    min-width: 45px;
     text-align: center;
 }
 
 .method-details h4 {
-    font-size: 1.1rem;
+    font-size: 0.825rem;
     font-weight: 600;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.375rem;
     color: #2c3e50;
     transition: color 0.3s ease;
 }
 
 .method-details p {
-    font-size: 0.95rem;
+    font-size: 0.7125rem;
     opacity: 0.8;
     margin: 0;
     transition: color 0.3s ease;
@@ -175,11 +175,11 @@
 
 .contact-form-container {
     background: rgba(255, 255, 255, 0.8);
-    padding: 2.5rem;
-    border-radius: 20px;
+    padding: 1.875rem;
+    border-radius: 15px;
     backdrop-filter: blur(10px);
     border: 1px solid rgba(0, 0, 0, 0.1);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
     transition: all 0.3s ease;
 }
 
@@ -310,12 +310,12 @@
     }
 
     .contact-header h2 {
-        font-size: 2rem;
+        font-size: 1.5rem;
         margin-bottom: 0.3rem;
     }
 
     .contact-header p {
-        font-size: 0.9rem;
+        font-size: 0.675rem;
     }
 
     .contact-content {
@@ -326,49 +326,60 @@
     }
 
     .contact-info h3 {
-        font-size: 1.2rem;
-        margin-bottom: 0.8rem;
+        font-size: 0.9rem;
+        margin-bottom: 0.6rem;
     }
 
     .contact-methods {
-        gap: 0.6rem;
+        gap: 0.4rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
     }
 
     .contact-method {
-        padding: 0.6rem;
+        padding: 0.4rem;
+        flex-direction: column;
+        text-align: center;
+        min-height: 60px;
+        justify-content: center;
     }
 
     .method-icon {
-        font-size: 1.1rem;
-        margin-right: 0.6rem;
-        min-width: 35px;
+        font-size: 1rem;
+        margin-right: 0;
+        margin-bottom: 0.2rem;
+        min-width: auto;
     }
 
     .method-details h4 {
-        font-size: 0.9rem;
+        display: none;
+        /* Hide titles on mobile */
     }
 
     .method-details p {
-        font-size: 0.8rem;
+        font-size: 0.6rem;
+        text-align: center;
+        line-height: 1.2;
     }
 
     .contact-form-container {
-        padding: 1.2rem;
+        padding: 0.9rem;
     }
 
     .contact-form {
-        gap: 0.8rem;
+        gap: 0.6rem;
     }
 
     .form-group input,
     .form-group textarea {
-        padding: 0.6rem;
-        font-size: 0.85rem;
+        padding: 0.45rem;
+        font-size: 0.6375rem;
     }
 
     .submit-button {
-        padding: 0.6rem 1.2rem;
-        font-size: 0.9rem;
+        padding: 0.45rem 0.9rem;
+        font-size: 0.675rem;
     }
 }
 
@@ -382,63 +393,68 @@
     }
 
     .contact-header h2 {
-        font-size: 1.6rem;
+        font-size: 1.2rem;
         margin-bottom: 0.3rem;
     }
 
     .contact-header p {
-        font-size: 0.8rem;
+        font-size: 0.6rem;
     }
 
     .contact-content {
-        gap: 0.8rem;
+        gap: 0.6rem;
         width: 66vw;
     }
 
     .contact-info h3 {
-        font-size: 1.1rem;
-        margin-bottom: 0.6rem;
+        font-size: 0.825rem;
+        margin-bottom: 0.45rem;
     }
 
     .contact-methods {
-        gap: 0.4rem;
+        gap: 0.3rem;
+        grid-template-columns: 1fr 1fr;
     }
 
     .contact-method {
-        padding: 0.5rem;
+        padding: 0.375rem;
+        min-height: 50px;
     }
 
     .method-icon {
         font-size: 0.9rem;
-        margin-right: 0.5rem;
-        min-width: 30px;
+        margin-right: 0;
+        margin-bottom: 0.15rem;
+        min-width: auto;
     }
 
     .method-details h4 {
-        font-size: 0.85rem;
+        display: none;
+        /* Hide titles on mobile */
     }
 
     .method-details p {
-        font-size: 0.75rem;
+        font-size: 0.5625rem;
+        line-height: 1.1;
     }
 
     .contact-form-container {
-        padding: 1rem;
+        padding: 0.75rem;
     }
 
     .contact-form {
-        gap: 0.6rem;
+        gap: 0.45rem;
     }
 
     .form-group input,
     .form-group textarea {
-        padding: 0.5rem;
-        font-size: 0.8rem;
+        padding: 0.375rem;
+        font-size: 0.6rem;
     }
 
     .submit-button {
-        padding: 0.5rem 1rem;
-        font-size: 0.85rem;
+        padding: 0.375rem 0.75rem;
+        font-size: 0.6375rem;
     }
 }
 
@@ -452,63 +468,68 @@
     }
 
     .contact-header h2 {
-        font-size: 1.4rem;
+        font-size: 1.05rem;
         margin-bottom: 0.2rem;
     }
 
     .contact-header p {
-        font-size: 0.75rem;
+        font-size: 0.5625rem;
     }
 
     .contact-content {
-        gap: 0.6rem;
+        gap: 0.45rem;
         width: 70vw;
     }
 
     .contact-info h3 {
-        font-size: 1rem;
-        margin-bottom: 0.4rem;
+        font-size: 0.75rem;
+        margin-bottom: 0.3rem;
     }
 
     .contact-methods {
-        gap: 0.3rem;
+        gap: 0.225rem;
+        grid-template-columns: 1fr 1fr;
     }
 
     .contact-method {
-        padding: 0.4rem;
+        padding: 0.3rem;
+        min-height: 40px;
     }
 
     .method-icon {
         font-size: 0.8rem;
-        margin-right: 0.4rem;
-        min-width: 25px;
+        margin-right: 0;
+        margin-bottom: 0.1rem;
+        min-width: auto;
     }
 
     .method-details h4 {
-        font-size: 0.8rem;
+        display: none;
+        /* Hide titles on mobile */
     }
 
     .method-details p {
-        font-size: 0.7rem;
+        font-size: 0.525rem;
+        line-height: 1.1;
     }
 
     .contact-form-container {
-        padding: 0.8rem;
+        padding: 0.6rem;
     }
 
     .contact-form {
-        gap: 0.5rem;
+        gap: 0.375rem;
     }
 
     .form-group input,
     .form-group textarea {
-        padding: 0.4rem;
-        font-size: 0.75rem;
+        padding: 0.3rem;
+        font-size: 0.5625rem;
     }
 
     .submit-button {
-        padding: 0.4rem 0.8rem;
-        font-size: 0.8rem;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.6rem;
     }
 }
 
@@ -566,16 +587,16 @@
     }
 
     .contact-header h2 {
-        font-size: 2rem;
-        margin-bottom: 1rem;
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
     }
 
     .contact-header p {
-        font-size: 1rem;
-        margin-bottom: 1.5rem;
+        font-size: 0.675rem;
+        margin-bottom: 1.125rem;
     }
 
     .contact-content {
-        gap: 1.5rem;
+        gap: 1.125rem;
     }
 }

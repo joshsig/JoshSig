@@ -96,7 +96,7 @@
     color: white;
     padding: 0.5rem 1rem;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.675rem;
     font-weight: 500;
     white-space: nowrap;
     backdrop-filter: blur(10px);
@@ -150,7 +150,7 @@
     }
 
     .section-label {
-        font-size: 0.8rem;
+        font-size: 0.6rem;
         padding: 0.4rem 0.8rem;
         right: 55px;
     }
@@ -180,7 +180,7 @@
     }
 
     .section-label {
-        font-size: 0.7rem;
+        font-size: 0.525rem;
         padding: 0.3rem 0.6rem;
         right: 50px;
     }

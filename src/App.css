@@ -1,9 +1,10 @@
 .app {
   width: 100%;
   min-height: 100vh;
-  overflow: hidden;
-  scroll-snap-type: y mandatory;
+  overflow-x: hidden;
+  overflow-y: auto;
   scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
 }
 
 /* Mobile scrolling optimization */
@@ -15,8 +16,13 @@
   }
 }
 
-/* Smooth scrolling */
+/* Ensure smooth scrolling on all devices */
 html {
+  scroll-behavior: smooth;
+}
+
+/* Improve scroll performance */
+* {
   scroll-behavior: smooth;
 }
 

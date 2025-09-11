@@ -261,7 +261,7 @@ const ContactSection = () => {
                                 >
                                     <span className="method-icon">{method.icon}</span>
                                     <div className="method-details">
-                                        <h4>{method.title}</h4>
+                                        <h4 className="method-title">{method.title}</h4>
                                         <p>{method.value}</p>
                                     </div>
                                 </motion.a>

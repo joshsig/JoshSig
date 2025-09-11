@@ -29,7 +29,7 @@ const ProjectSection = () => {
         {
             id: 3,
             name: "Network Topology Game & Simulation ",
-            description: "• Created an educational web application and game using Python, JavaScript, HTML, and CSS to teach students about different network topologies in a computer networking course",
+            description: "Created an educational web application and game using Python, JavaScript, HTML, and CSS to teach students about different network topologies in a computer networking course",
             image: networkTopologyImage
         },
         {
