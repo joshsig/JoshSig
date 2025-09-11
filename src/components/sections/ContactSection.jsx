@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { useTheme } from '../../contexts/ThemeContext'
+import emailjs from '@emailjs/browser'
+import { EMAIL_CONFIG } from '../../config/emailConfig'
 import '../styles/ContactSection.css'
 
 const ContactSection = () => {
@@ -13,6 +15,8 @@ const ContactSection = () => {
         email: '',
         message: ''
     })
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [submitStatus, setSubmitStatus] = useState(null) // 'success', 'error', null
 
     const handleInputChange = (e) => {
         setFormData({
@@ -21,12 +25,34 @@ const ContactSection = () => {
         })
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
-        // Handle form submission here
-        console.log('Form submitted:', formData)
-        alert('Thank you for your message! (This is a demo)')
-        setFormData({ name: '', email: '', message: '' })
+        setIsSubmitting(true)
+        setSubmitStatus(null)
+
+        try {
+            // Send email using EmailJS
+            const result = await emailjs.send(
+                EMAIL_CONFIG.serviceID,
+                EMAIL_CONFIG.templateID,
+                {
+                    from_name: formData.name,
+                    from_email: formData.email,
+                    message: formData.message,
+                    to_email: EMAIL_CONFIG.toEmail,
+                },
+                EMAIL_CONFIG.publicKey
+            )
+
+            console.log('Email sent successfully:', result)
+            setSubmitStatus('success')
+            setFormData({ name: '', email: '', message: '' })
+        } catch (error) {
+            console.error('Failed to send email:', error)
+            setSubmitStatus('error')
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     const contactMethods = [
@@ -292,11 +318,33 @@ const ContactSection = () => {
                             <motion.button
                                 type="submit"
                                 className="submit-button"
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
+                                disabled={isSubmitting}
+                                whileHover={!isSubmitting ? { scale: 1.05 } : {}}
+                                whileTap={!isSubmitting ? { scale: 0.95 } : {}}
                             >
-                                Send Message
+                                {isSubmitting ? 'Sending...' : 'Send Message'}
                             </motion.button>
+
+                            {/* Status Messages */}
+                            {submitStatus === 'success' && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="success-message"
+                                >
+                                    ✅ Thank you! Your message has been sent successfully.
+                                </motion.div>
+                            )}
+
+                            {submitStatus === 'error' && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="error-message"
+                                >
+                                    ❌ Sorry, there was an error sending your message. Please try again.
+                                </motion.div>
+                            )}
                         </form>
                     </motion.div>
                 </div>
