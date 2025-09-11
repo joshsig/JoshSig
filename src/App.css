@@ -6,6 +6,15 @@
   scroll-behavior: smooth;
 }
 
+/* Mobile scrolling optimization */
+@media (max-width: 768px) {
+  .app {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;

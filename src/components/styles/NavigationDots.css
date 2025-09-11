@@ -127,8 +127,44 @@
 
 @media (max-width: 768px) {
     .navigation-dots {
-        right: 1rem;
-        gap: 1.2rem;
+        right: 0.8rem;
+        gap: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .nav-dot {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .dot {
+        width: 18px;
+        height: 18px;
+    }
+
+    .section-label {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.8rem;
+        right: 55px;
+    }
+
+    .dark .nav-dot {
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+}
+
+@media (max-width: 480px) {
+    .navigation-dots {
+        right: 0.5rem;
+        gap: 0.8rem;
     }
 
     .nav-dot {
@@ -144,33 +180,8 @@
     }
 
     .section-label {
-        font-size: 0.8rem;
-        padding: 0.4rem 0.8rem;
-        right: 50px;
-    }
-}
-
-@media (max-width: 480px) {
-    .navigation-dots {
-        right: 0.5rem;
-        gap: 1rem;
-    }
-
-    .nav-dot {
-        width: 40px;
-        height: 40px;
-        min-width: 40px;
-        min-height: 40px;
-    }
-
-    .dot {
-        width: 14px;
-        height: 14px;
-    }
-
-    .section-label {
         font-size: 0.7rem;
         padding: 0.3rem 0.6rem;
-        right: 45px;
+        right: 50px;
     }
 }

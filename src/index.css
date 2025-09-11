@@ -43,6 +43,17 @@ body {
   backface-visibility: hidden;
 }
 
+/* Mobile scrolling optimization */
+@media (max-width: 768px) {
+
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 
 /* Hide scrollbar */
 ::-webkit-scrollbar {

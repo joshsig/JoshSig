@@ -327,3 +327,30 @@
         font-size: 0.7rem;
     }
 }
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    .project-section {
+        height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .project-container {
+        max-width: 90%;
+        padding: 1rem;
+    }
+
+    .project-header h2 {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+    }
+
+    .project-header p {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .projects-container {
+        gap: 1rem;
+    }
+}

@@ -21,10 +21,10 @@ const NavigationDots = () => {
         // Immediately update the active section when clicked
         setActiveSection(index)
 
-        // Then scroll to the section
+        // Scroll to the section with smooth behavior
         const targetSection = document.querySelectorAll('section')[index]
         if (targetSection) {
-            targetSection.scrollIntoView({ behavior: 'smooth' })
+            targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }
     }
 

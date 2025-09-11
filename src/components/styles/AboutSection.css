@@ -365,3 +365,27 @@
         font-size: 0.8rem;
     }
 }
+
+/* Mobile responsive adjustments */
+@media (max-width: 768px) {
+    .about-section {
+        height: 100vh;
+        padding: 2rem 0;
+    }
+
+    .about-content {
+        max-width: 90%;
+        padding: 1rem;
+    }
+
+    .about-content h2 {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .about-content p {
+        font-size: 1rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+}
