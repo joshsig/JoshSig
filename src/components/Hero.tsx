@@ -102,7 +102,7 @@ const Hero = () => {
                     initial={{ opacity: 0, x: -100, rotateY: -45 }}
                     whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
                     transition={{ duration: 1.5, ease: "easeOut" }}
-                    viewport={{ margin: "-200px" }}
+                    viewport={{ once: true, amount: 0.3 }}
                     className="text-4xl md:text-6xl lg:text-7xl text-primary font-nabla tracking-nabla max-w-5xl mx-auto text-center drop-shadow-2xl"
                 >
                     Everyone needs a website.
@@ -112,7 +112,7 @@ const Hero = () => {
                     initial={{ opacity: 0, scale: 0.8, filter: "blur(40px)" }}
                     whileInView={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                     transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
-                    viewport={{ margin: "-200px" }}
+                    viewport={{ once: true, amount: 0.3 }}
                     className="text-3xl md:text-4xl lg:text-5xl text-white/95 font-exo max-w-4xl mx-auto text-center drop-shadow-xl"
                 >
                     No templates, no builders,{' '}
@@ -123,8 +123,8 @@ const Hero = () => {
                     initial={{ opacity: 0, y: 80, rotateX: 45, filter: "blur(40px)" }}
                     whileInView={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
                     transition={{ duration: 1.5, delay: 0.6, ease: "easeOut" }}
-                    viewport={{ margin: "-200px" }}
-                    className="text-2xl md:text-3xl lg:text-4xl text-white/90 font-inter max-w-4xl mx-auto text-center drop-shadow-lg via-white/95 to-white/90 bg-clip-text"
+                    viewport={{ once: true, amount: 0.3 }}
+                    className="text-2xl md:text-3xl lg:text-4xl text-white/90 font-inter max-w-4xl mx-auto text-center drop-shadow-lg"
                 >
                     A site suited to {' '}
                     <span className="text-primary font-semibold">your needs,</span>
