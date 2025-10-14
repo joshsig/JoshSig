@@ -84,6 +84,38 @@
   .font-nabla {
     font-family: 'Nabla', sans-serif;
     letter-spacing: 0.05em;
+    font-palette: dark;
+    -webkit-text-fill-color: currentColor;
+    color: inherit;
+  }
+
+  /* Force color inheritance for Nabla font on mobile */
+  @supports (font-palette: dark) {
+
+    h1,
+    h2,
+    .font-nabla {
+      font-palette: dark;
+    }
+  }
+
+  /* Mobile-specific fix for Nabla font color rendering */
+  @media (max-width: 768px) {
+
+    h1,
+    h2,
+    .font-nabla {
+      -webkit-text-fill-color: unset !important;
+      color: currentColor !important;
+    }
+
+    .text-primary {
+      color: hsl(var(--primary)) !important;
+    }
+
+    .text-white {
+      color: white !important;
+    }
   }
 
   .font-exo {
