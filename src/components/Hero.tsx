@@ -124,7 +124,7 @@ const Hero = () => {
                     whileInView={{ opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)" }}
                     transition={{ duration: 1.5, delay: 0.6, ease: "easeOut" }}
                     viewport={{ margin: "-200px" }}
-                    className="text-2xl md:text-3xl lg:text-4xl text-white/90 font-inter max-w-4xl mx-auto text-center drop-shadow-lg bg-gradient-to-r from-white/90 via-white/95 to-white/90 bg-clip-text"
+                    className="text-2xl md:text-3xl lg:text-4xl text-white/90 font-inter max-w-4xl mx-auto text-center drop-shadow-lg via-white/95 to-white/90 bg-clip-text"
                 >
                     A site suited to {' '}
                     <span className="text-primary font-semibold">your needs,</span>
