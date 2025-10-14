@@ -33,7 +33,7 @@ function App() {
   }, [])
 
   return (
-    <div className="relative">
+    <div className="relative overflow-x-hidden">
       {/* Space Background Container */}
       <div
         ref={backgroundRef}
@@ -52,9 +52,9 @@ function App() {
       <div className="fixed inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/60 z-10"></div>
 
       {/* Content */}
-      <div className="relative z-20">
+      <div className="relative z-20 overflow-x-hidden">
         <Header />
-        <main>
+        <main className='overflow-x-hidden'>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

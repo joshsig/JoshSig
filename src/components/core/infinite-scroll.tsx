@@ -208,10 +208,9 @@ const InfiniteScroll: React.FC<InfiniteScrollProps> = ({
             display: flex;
             justify-content: center;
             align-items: center;
-            overflow-x: visible;
-            overflow-y: hidden;
+            overflow: hidden;
             position: relative;
-            min-width: -webkit-fill-available;
+            width: 100%;
             mask: linear-gradient(
               to bottom,
               transparent 0%,
@@ -230,8 +229,9 @@ const InfiniteScroll: React.FC<InfiniteScrollProps> = ({
 
           .infinite-scroll-container {
             width: ${width};
+            max-width: 100%;
             position: relative;
-            overflow: visible;
+            overflow: hidden;
           }
 
           .infinite-scroll-item {

@@ -5,7 +5,7 @@ import { TextLoop } from './core/text-loop';
 const Hero = () => {
 
     return (
-        <section id="home" className="min-h-[200vh] relative">
+        <section id="home" className="min-h-[200vh] relative overflow-x-hidden">
             {/* Main content centered */}
             <div className="flex flex-col items-center justify-center h-screen w-full px-4">
                 <motion.h1

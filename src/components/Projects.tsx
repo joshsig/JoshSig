@@ -56,7 +56,7 @@ const Projects = () => {
 
 
     return (
-        <section id="projects" className="py-20 relative">
+        <section id="projects" className="py-20 relative overflow-x-hidden">
             <div className="container mx-auto px-4">
                 <motion.div
                     initial={{ opacity: 0, y: 50 }}
@@ -70,7 +70,7 @@ const Projects = () => {
                     </h2>
                 </motion.div>
 
-                <div className="flex justify-center overflow-x-hidden overflow-y-hidden">
+                <div className="flex justify-center overflow-hidden w-full">
                     <InfiniteScroll
                         width="20rem"
                         maxHeight="80vh"
@@ -97,7 +97,7 @@ const Projects = () => {
                         variant="outline"
                         size="lg"
                         asChild
-                        className="text-black hover:text-primary hover:bg-primary/10"
+                        className="text-white hover:text-primary hover:bg-primary/10"
                     >
                         <a href="https://github.com/joshsig" target="_blank" rel="noopener noreferrer">
                             View All Projects on GitHub

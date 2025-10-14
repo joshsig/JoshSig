@@ -70,7 +70,7 @@ const Contact = () => {
     ]
 
     return (
-        <section id="contact" className="py-20 relative">
+        <section id="contact" className="py-20 relative overflow-x-hidden">
             <div className="container mx-auto px-4">
                 <motion.div
                     initial={{ opacity: 0, y: 50 }}
