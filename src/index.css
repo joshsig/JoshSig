@@ -30,9 +30,11 @@ h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85
 .hero h1 .word { display: block; }
 .hero h1 .word > span { display: inline-block; cursor: default; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4), color 0.3s; }
 /* Hover: the letter under the pointer leaps and turns tangerine, its neighbours lift in a falling wave */
+@media (hover: hover) { /* a tap would leave the letter stuck up; touch screens get the wave below instead */
 .hero h1 .word > span:hover { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
 .hero h1 .word > span:has(+ span:hover), .hero h1 .word > span:hover + span { transform: translateY(-0.09em); }
 .hero h1 .word > span:has(+ span + span:hover), .hero h1 .word > span:hover + span + span { transform: translateY(-0.035em); }
+}
 .bottom { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 35vh; pointer-events: none; } /* lets hover reach the name */
 /* Bottom of the first screen, not of the 130vh hero, so it shows on load */
 .credit { position: absolute; right: 1.5rem; top: calc(100vh - 1.4rem); margin: 0; font: 400 0.6rem/1 var(--font-body); letter-spacing: 0.04em; text-transform: lowercase; opacity: 0.4; }
@@ -175,7 +177,8 @@ html.vt-page::view-transition-new(root) { animation: 0.6s cubic-bezier(0.22, 1, 
   -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20300%20400%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M150%200%20Q138%2050%20150%20100%20T150%20200%20T150%20300%20T150%20400%20H0%20V0%20Z%27/%3E%3C/svg%3E") var(--wx) var(--wy) / 300% 160px repeat-y;
   transition: --wx 1.8s cubic-bezier(0.65, 0, 0.35, 1);
   animation: swell 3s linear infinite; }
-.p-next:hover .liquid, .p-next:focus-visible .liquid { --wx: 0%; }
+.p-next:focus-visible .liquid { --wx: 0%; }
+@media (hover: hover) { .p-next:hover .liquid { --wx: 0%; } }
 @keyframes swell { to { --wy: 160px; } }
 @media (prefers-reduced-motion: reduce) { .liquid { animation: none; transition-duration: 0.01s; } }
 
@@ -299,3 +302,44 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
 .about-row figure { position: relative; overflow: hidden; height: 45vh; border-radius: 6px; }
 .about-row img { position: absolute; inset: -20% 0 auto; height: 140%; }
 @media (max-width: 760px) { .about-row { grid-template-columns: 1fr; } .about-row figure { height: 40vh; } }
+
+/* Mobile: static layout (parallax is off in App.tsx), sizes set for a ~390px screen. Desktop is untouched. */
+@media (max-width: 760px), (pointer: coarse) {
+  img { will-change: auto; } /* one GPU layer per image costs more than it buys without parallax */
+  .scrollbar { display: none; }
+}
+@media (max-width: 760px) {
+  .hero h1 { font-size: 14vw; } /* the 4rem floor pushed SIGURDSON past the screen edge */
+  .card { height: 100svh; } /* svh: the address bar no longer hides the card's bottom */
+  .card-inner { padding: 16vw 6vw 6vw; } /* clears the 01–04 number */
+  .card-inner h2 { font-size: 10vw; }
+  /* WORK: the floating collage becomes a column of full-size tiles */
+  .layers { height: auto; display: flex; flex-direction: column; gap: 14vh; padding: 24vh 6vw 28vh; }
+  .layers .project-link { position: relative; left: auto; right: auto; top: auto; }
+  .layers .a { width: 80vw; height: 100vw; }
+  .layers .b { width: 66vw; height: 66vw; align-self: flex-end; }
+  .layers .c { width: 72vw; height: 88vw; }
+  .note { position: relative; left: auto; bottom: auto; font-size: 1.2rem; }
+  .p-head h1 { font-size: 12vw; }
+  .p-hero { height: 60svh; }
+  .p-pair figure { height: 55vh; }
+  .p-wide { height: 60vh; }
+}
+
+/* Touch screens: hover never fires, so the same effects play on their own */
+@media (hover: none) {
+  /* Next project fills as soon as it scrolls into view */
+  .p-next.in .liquid { --wx: 0%; }
+  /* Tapped tiles dip, as hover dims them on desktop */
+  .project-link img { transition: filter 0.3s, scale 0.3s; }
+  .project-link:active img { filter: brightness(0.85); scale: 0.97; }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  /* The name's hover leap runs as a wave through the letters every few seconds, after the intro */
+  .loaded .hero h1 .word > span { animation: hero-letter 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(0.55s + var(--i) * 45ms) both,
+    leap 6s ease-in-out calc(2.6s + var(--i) * 70ms) infinite; }
+}
+@keyframes leap {
+  0%, 14%, 100% { transform: none; }
+  5% { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
+}

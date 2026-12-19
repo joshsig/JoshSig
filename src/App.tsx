@@ -11,10 +11,12 @@ import { projects } from './projects'
 
 const root = document.documentElement
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+// Phones and tablets scroll natively, so JS transforms trail the compositor and stutter: no parallax or card shrink there
+const mobile = matchMedia('(max-width: 760px), (pointer: coarse)')
 
 // One loop moves everything; measuring the parent keeps transforms from feeding back.
 function update() {
-  if (reduced) return
+  if (reduced || mobile.matches) return
   const vh = innerHeight
   document.querySelectorAll<HTMLElement>('[data-speed]').forEach((el) => {
     const r = el.parentElement!.getBoundingClientRect()
