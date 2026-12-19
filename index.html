@@ -4,16 +4,61 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/JS.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>joshsig</title>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nabla:EDPT@75&display=swap');
-    </style>
+    <title>Josh Sigurdson</title>
+    <script>
+    // Set before first paint so there is no flash: saved choice, else the system setting.
+    document.documentElement.dataset.theme = localStorage.getItem('theme') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  </script>
+  <style>
+    /* Loader: inline so it paints before any JS or CSS bundle arrives */
+    #loader { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; --door: #f3ede1; }
+    [data-theme='dark'] #loader { --door: #141414; }
+    #loader.done { pointer-events: none; }
+    /* Two halves of the backdrop: the double doors */
+    #loader i { position: absolute; top: 0; bottom: 0; width: 50.5%; background: var(--door); transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1) 0.3s; }
+    #loader i:first-child { left: 0; }
+    #loader i:nth-child(2) { right: 0; }
+    #loader.done i:first-child { transform: translateX(-100%); }
+    #loader.done i:nth-child(2) { transform: translateX(100%); }
+    /* Signature shoots out at the viewer: fast ease-in zoom that fades as it passes */
+    #loader svg { position: relative; width: min(30vw, 140px); overflow: visible; will-change: transform;
+      transition: transform 0.55s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.35s ease-in 0.2s; }
+    #loader.done svg { transform: scale(14); opacity: 0; }
+    #loader path { fill: none; stroke: #ff7a1a; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+      animation: sign 2.2s cubic-bezier(0.45, 0.05, 0.35, 1) forwards; }
+    @keyframes sign { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      #loader path { animation: none; stroke-dashoffset: 0; }
+      #loader, #loader * { transition: none !important; } /* no zoom or doors: just cut to the site */
+    }
+  </style>
   </head>
   <body>
+    <div id="loader" role="status" aria-label="Loading">
+      <i></i><i></i>
+      <svg viewBox="144 54 511 468" aria-hidden="true">
+        <path pathLength="1" d="m353.68661,265.57665c0,-16.60225 -1.92387,-58.27048 31.89635,-122.60124c30.35877,-57.74663 63.11092,-74.64984 87.41962,-79.17995c23.31259,-4.34448 32.24367,-1.95756 35.44039,6.38548c2.26041,5.89942 5.03338,31.04254 -83.87558,162.1912c-68.93581,101.68649 -168.603,208.01266 -218.54905,247.75667c-33.78463,26.88376 -44.89116,30.65031 -48.4352,31.92741c-3.54404,1.2771 -3.54404,1.2771 -4.72538,1.2771c-1.18135,0 -1.37057,-0.01649 -1.18135,-1.2771c0.5984,-3.98637 3.82228,-18.69226 61.43,-80.45706c69.51756,-74.53408 168.07808,-154.29153 233.90656,-195.39572c51.69774,-32.28078 98.30969,-53.18557 115.77193,-65.13191c14.39697,-9.8493 31.98504,-24.11593 44.89116,-33.2045c3.56895,-2.51329 5.90673,-3.83127 7.08808,-5.10837c0,0 -1.52579,-0.75524 -23.62692,11.49385c-102.10613,56.59008 -191.46678,117.34393 -204.3729,126.43253c-3.56899,2.51331 0.64688,-2.02204 38.98443,-12.77096c123.79552,-34.70924 166.16186,-35.21435 190.19675,-28.09612c21.40667,6.33988 29.37701,14.54369 30.71497,22.98773c1.60806,10.14849 -45.10275,78.66255 -102.77709,123.87833c-29.19571,22.88897 -62.41703,30.64263 -73.24347,31.92741c-5.87147,0.69678 -10.63212,0 -11.81346,0c-1.18135,0 -1.18135,-1.2771 -2.36269,-2.55419l0,0"/>
+      </svg>
+    </div>
+    <script>
+      // Always run the full signature, then wait for every image, script and font before revealing.
+      ;(() => {
+        const l = document.getElementById('loader')
+        const stop = (e) => e.stopPropagation() // keep Lenis from scrolling the page behind the loader
+        l.addEventListener('wheel', stop); l.addEventListener('touchmove', stop)
+        const ready = Promise.all([
+          new Promise((r) => addEventListener('load', r)),
+          new Promise((r) => setTimeout(r, 2600)), // the signature plus a beat
+        ]).then(() => document.fonts.ready)
+        // Cap: a stalled image should never trap visitors behind the loader.
+        Promise.race([ready, new Promise((r) => setTimeout(r, 10000))]).then(() => {
+          l.classList.add('done')
+          document.documentElement.classList.add('loaded') // cues the hero's name plate
+          setTimeout(() => l.remove(), 1300) // zoom, then doors (0.3s delay + 0.9s)
+        })
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

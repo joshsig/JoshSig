@@ -1,0 +1,55 @@
+import { projects, type Project } from './projects'
+
+type Props = { project: Project; onBack: () => void; onOpen: (id: string) => void }
+
+export default function ProjectPage({ project: p, onBack, onOpen }: Props) {
+  const next = projects[(projects.findIndex((x) => x.id === p.id) + 1) % projects.length]
+  const [g1, g2, g3, g4, g5, g6] = p.gallery
+  return (
+    <article className="project">
+      <button className="back" onClick={onBack}>← Back</button>
+
+      <header className="p-hero">
+        <img src={p.hero} alt={p.title} style={{ viewTransitionName: 'project-hero' }} />
+      </header>
+
+      <section className="p-head">
+        <h1 data-reveal>{p.title}</h1>
+        <dl data-reveal style={{ '--i': 2 } as React.CSSProperties}>
+          <div><dt>Stack</dt><dd>{p.stack}</dd></div>
+          <div><dt>Code</dt><dd><a href={p.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a></dd></div>
+          {p.live && <div><dt>Live</dt><dd><a href={p.live} target="_blank" rel="noopener noreferrer">{p.live.replace(/^https?:\/\/|\/$/g, '')} ↗</a></dd></div>}
+        </dl>
+        <p className="p-intro" data-reveal style={{ '--i': 1 } as React.CSSProperties}>{p.intro}</p>
+      </section>
+
+      <section className="p-pair">
+        <figure data-reveal="clip"><img data-speed="-0.15" src={g1} alt="" /></figure>
+        <figure className="offset" data-reveal="clip"><img data-speed="-0.15" src={g2} alt="" /></figure>
+      </section>
+
+      <figure className="p-wide" data-reveal="clip"><img data-speed="-0.2" src={g3} alt="" /></figure>
+
+      <section className="p-pair single">
+        <figure data-reveal="clip"><img data-speed="-0.15" src={g4} alt="" /></figure>
+        <p data-reveal>{p.intro}</p>
+      </section>
+
+      {g5 && g6 && (
+        <section className="p-pair">
+          <figure className="offset" data-reveal="clip"><img data-speed="-0.15" src={g5} alt="" /></figure>
+          <figure data-reveal="clip"><img data-speed="-0.15" src={g6} alt="" /></figure>
+        </section>
+      )}
+
+      <a data-reveal className="p-next" href={`/project/${next.id}`} onClick={(e) => { e.preventDefault(); onOpen(next.id) }}>
+        <span>Next project</span>
+        <strong>
+          {next.title} →
+          {/* Same text in tangerine, revealed left to right by a wavy mask */}
+          <span className="liquid" aria-hidden="true">{next.title} →</span>
+        </strong>
+      </a>
+    </article>
+  )
+}

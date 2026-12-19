@@ -1,75 +1,137 @@
-import { motion } from 'framer-motion'
-import Header from './components/Header'
-import Hero from './components/Hero'
-import About from './components/About'
-import Projects from './components/Projects'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import spaceBackground from './assets/space_bkg.jpg'
-import { useParallaxScroll } from './hooks/useParallaxScroll'
-import { useEffect } from 'react'
-import Lenis from 'lenis'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { ReactLenis, useLenis } from 'lenis/react'
+import Home from './Home'
+import ProjectPage from './ProjectPage'
+import Cursor from './Cursor'
+import ThemeToggle from './ThemeToggle'
+import Nav from './Nav'
+import Scrollbar from './Scrollbar'
+import { projects } from './projects'
 
-function App() {
-  const backgroundRef = useParallaxScroll()
+const root = document.documentElement
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// One loop moves everything; measuring the parent keeps transforms from feeding back.
+function update() {
+  if (reduced) return
+  const vh = innerHeight
+  document.querySelectorAll<HTMLElement>('[data-speed]').forEach((el) => {
+    const r = el.parentElement!.getBoundingClientRect()
+    const offset = r.top + r.height / 2 - vh / 2
+    el.style.transform = `translate3d(0, ${offset * Number(el.dataset.speed)}px, 0)`
+  })
+  const cards = document.querySelectorAll<HTMLElement>('.card')
+  cards.forEach((card, i) => {
+    const next = cards[i + 1]
+    if (!next) return
+    const t = Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / vh))
+    const inner = card.firstElementChild as HTMLElement
+    inner.style.transform = `scale(${1 - t * 0.1}) rotate(${t * -2}deg)`
+    inner.style.filter = `brightness(${1 - t * 0.6})`
+  })
+}
+
+// We restore scroll ourselves; the browser's restore would scroll the old page before the snapshot.
+history.scrollRestoration = 'manual'
+
+const idFromPath = () => location.pathname.match(/^\/project\/([\w-]+)/)?.[1] ?? null
+
+function Site() {
+  const lenis = useLenis(update)
+  const [current, setCurrent] = useState(idFromPath)
+  const [morphId, setMorphId] = useState(current) // the one home image that carries the morph name
+  const homeY = useRef(0)
+  const [navOpen, setNavOpen] = useState(false)
+  const toggleNav = useCallback(() => setNavOpen((o) => !o), [])
 
   useEffect(() => {
-    // Initialize Lenis smooth scroll
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    })
+    if (navOpen) lenis?.stop()
+    else lenis?.start()
+  }, [navOpen, lenis])
 
-    function raf(time: number) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
+  // section: a home-page anchor to land on, from the menu
+  const go = (next: string | null, push: boolean, section?: string) => {
+    if (next === current) {
+      setNavOpen(false)
+      lenis?.start() // restart now: a later start() resets Lenis and cancels the scroll below
+      if (section && lenis) lenis.scrollTo(`#${section}`, { force: true })
+      else if (section) document.getElementById(section)?.scrollIntoView()
+      return
     }
-
-    requestAnimationFrame(raf)
-
-    return () => {
-      lenis.destroy()
+    if (current === null) homeY.current = scrollY
+    if (next) flushSync(() => setMorphId(next)) // name the clicked image before the "old" snapshot
+    // Leaving a project for a section, or with its hero scrolled away: a morph would fly in from off-screen, so just fade
+    const hero = document.querySelector<HTMLElement>('.p-hero img')
+    if (!next && hero && (section || hero.getBoundingClientRect().bottom < innerHeight * 0.4)) {
+      hero.style.viewTransitionName = 'none'
+      flushSync(() => setMorphId(null))
     }
+    if (push) {
+      history.pushState({ fromHome: current === null }, '', next ? `/project/${next}` : '/')
+      history.scrollRestoration = 'manual' // the setting is per history entry, so set it on each new one
+    }
+    const swap = () => {
+      flushSync(() => { setCurrent(next); setNavOpen(false) })
+      lenis?.start() // the drawer stopped Lenis; a stopped Lenis ignores and later cancels this scroll
+      lenis?.resize() // page height changed; without this the restore below gets clamped
+      lenis?.scrollTo(next ? 0 : section ? `#${section}` : homeY.current, { immediate: true, force: true })
+      if (!lenis && section) document.getElementById(section)?.scrollIntoView()
+      else if (!lenis) scrollTo(0, next ? 0 : homeY.current)
+      update()
+    }
+    if (document.startViewTransition && !reduced) {
+      root.classList.add('vt-page') // scopes the page-change animation away from the theme toggle
+      document.startViewTransition(swap).finished.finally(() => root.classList.remove('vt-page'))
+    }
+    else swap()
+  }
+  // Reveal [data-reveal] elements as they enter the view and hide them as they leave, both directions; reruns when the page swaps.
+  // Show and hide use different lines: a hidden element sits 48px lower, so one shared line made it flicker at the edge.
+  useEffect(() => {
+    const show = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in') }),
+      { rootMargin: '-8% 0px -8% 0px' })
+    const hide = new IntersectionObserver((entries) => entries.forEach((e) => { if (!e.isIntersecting) e.target.classList.remove('in') }),
+      { rootMargin: '80px 0px 80px 0px' })
+    document.querySelectorAll('[data-reveal]').forEach((el) => { show.observe(el); hide.observe(el) })
+    return () => { show.disconnect(); hide.disconnect() }
+  }, [current])
+
+  const goRef = useRef(go)
+  useEffect(() => { goRef.current = go })
+
+  useEffect(() => {
+    const onPop = () => goRef.current(idFromPath(), false)
+    addEventListener('popstate', onPop)
+    return () => removeEventListener('popstate', onPop)
   }, [])
 
+  const project = projects.find((p) => p.id === current)
+  const page = project ? (
+    <ProjectPage
+      key={project.id} // fresh hero element, so a name cleared for a drawer morph never sticks
+      project={project}
+      onBack={() => (history.state?.fromHome ? history.back() : go(null, true))}
+      onOpen={(id) => go(id, true)}
+    />
+  ) : (
+    <Home morphId={morphId} onOpen={(id) => go(id, true)} />
+  )
   return (
-    <div className="relative overflow-x-hidden">
-      {/* Space Background Container */}
-      <div
-        ref={backgroundRef}
-        className="fixed inset-0 w-full h-[400vh] z-0"
-        style={{
-          backgroundImage: `url(${spaceBackground})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center top',
-          backgroundRepeat: 'no-repeat',
-          minHeight: '100vh',
-          width: '100%'
-        }}
-      />
-
-      {/* Gradient Overlay for better text readability */}
-      <div className="fixed inset-0 bg-gradient-to-b from-black/20 via-black/40 to-black/60 z-10"></div>
-
-      {/* Content */}
-      <div className="relative z-20 overflow-x-hidden">
-        <Header />
-        <main className='overflow-x-hidden'>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Hero />
-            <About />
-            <Projects />
-            <Contact />
-          </motion.div>
-        </main>
-        <Footer />
-      </div>
-    </div>
+    <>
+      {page}
+      <Nav open={navOpen} onToggle={toggleNav} onGo={(section) => go(null, true, section)} />
+    </>
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <ReactLenis root options={{ lerp: 0.08 }}>
+      <Site />
+      <ThemeToggle />
+      <Scrollbar />
+      <Cursor />
+    </ReactLenis>
+  )
+}
