@@ -25,7 +25,18 @@ export default function ThemeToggle() {
   }
   return (
     <button className="theme" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-      {theme === 'dark' ? '☀ Light' : '● Dark'}
+      {/* Aperture: the sun's rays are shutter blades that spin and close, leaving a crescent moon (CSS drives it off data-theme) */}
+      <svg className="aperture" viewBox="0 0 24 24" aria-hidden="true">
+        <g className="blades">
+          {Array.from({ length: 8 }, (_, i) => (
+            <g key={i} transform={`rotate(${i * 45} 12 12)`}><path d="M12 0.5 14.6 4.4 12 5.4 9.4 4.4Z" /></g>
+          ))}
+        </g>
+        <g className="disc">
+          <circle cx="12" cy="12" r="5" />
+          <circle className="bite" cx="15.5" cy="8.5" r="4.6" />
+        </g>
+      </svg>
     </button>
   )
 }

@@ -149,7 +149,20 @@ html.vt-page::view-transition-new(root) { animation: 0.6s cubic-bezier(0.22, 1, 
 .trail::before { content: ''; display: block; width: 5px; height: 5px; border-radius: 50%; background: #fff; translate: -50% -50%; scale: var(--s); opacity: var(--s); }
 
 /* Theme toggle */
-.theme { position: fixed; top: 1.5rem; right: 7.5rem; z-index: 600; padding: 0.7rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--font-display); text-transform: uppercase; }
+.theme { position: fixed; top: 1.5rem; right: calc(1.5rem + 1lh + 1.4rem + 4px + 0.5rem); /* menu button's width plus a 0.5rem gap */ z-index: 600; padding: 0.5rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--font-display); }
+/* 1lh + the trimmed padding matches the Menu pill's height exactly */
+.aperture { display: block; width: calc(1lh + 0.4rem); height: calc(1lh + 0.4rem); fill: currentColor; overflow: visible; }
+.aperture * { transition: transform 0.75s cubic-bezier(0.7, 0, 0.15, 1), opacity 0.5s; } /* same curve and length as the page burst */
+.aperture .blades { transform-origin: 12px 12px; }
+.aperture .blades path { transform-box: fill-box; transform-origin: 50% 100%; }
+.aperture .disc { transform-origin: 12px 12px; }
+.aperture .bite { fill: var(--bg); transform-box: fill-box; transform-origin: center; transform: translate(4px, -4px) scale(0); }
+/* Dark: blades spin a third of a turn and close into the centre, the disc grows and is bitten into a moon */
+:root[data-theme='dark'] .aperture .blades { transform: rotate(120deg); }
+:root[data-theme='dark'] .aperture .blades path { transform: translateY(5px) scale(0.2, 0); opacity: 0; }
+:root[data-theme='dark'] .aperture .disc { transform: scale(1.45); }
+:root[data-theme='dark'] .aperture .bite { transform: none; }
+@media (prefers-reduced-motion: reduce) { .aperture * { transition: none; } }
 .theme:focus-visible { outline: 3px solid var(--watermelon); outline-offset: 3px; }
 .card-inner .num, .card-inner h2 { color: inherit; }
 
@@ -183,7 +196,12 @@ html.vt-page::view-transition-new(root) { animation: 0.6s cubic-bezier(0.22, 1, 
 @media (prefers-reduced-motion: reduce) { .liquid { animation: none; transition-duration: 0.01s; } }
 
 /* Full-screen nav drawer: a curtain that drops from the top */
-.menu-btn { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 600; width: 5.5rem; padding: 0.7rem 0; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 0.85rem var(--font-display); text-transform: uppercase; }
+.menu-btn { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 600; padding: 0.5rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--font-display); }
+.menu-icon { display: block; width: calc(1lh + 0.4rem); height: calc(1lh + 0.4rem); fill: none; stroke: currentColor; stroke-width: 1.33; stroke-linecap: round; overflow: visible; }
+.menu-icon .a-sides { transform-box: fill-box; transform-origin: left center; } /* the push squeezes the old pill toward its left cap */
+.menu-icon .b-sides { transform-box: fill-box; transform-origin: right center; } /* the new pill grows out from its right cap */
+.menu-icon .pa { transform-origin: 4.585px 4.665px; } /* collapsed old pill, which shrinks away */
+.menu-icon .pb { transform-origin: 19.425px 4.665px; } /* the new pill's seed */
 .menu-btn:focus-visible { outline: 3px solid var(--watermelon); outline-offset: 3px; }
 .nav { position: fixed; inset: 0; z-index: 500; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 4vw; padding: 12vh 5vw;
   background: var(--bg-alt); clip-path: inset(0 0 100% 0); visibility: hidden;
