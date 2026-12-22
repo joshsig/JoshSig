@@ -66,7 +66,7 @@ export default function Home({ morphId, onOpen }: Props) {
   return (
     <>
       <section id="home" className="hero">
-        <div className="layer hero-bg"><img data-speed="-0.35" src="/hero.jpg" alt="" /></div>
+        <div className="layer hero-bg"><img data-speed="-0.35" src="/hero.webp" alt="" /></div>
         <div className="layer center">
           <h1 data-speed="0.15" aria-label="Josh Sigurdson">
             {['Josh', 'Sigurdson'].map((word, w) => (

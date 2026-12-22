@@ -5,6 +5,8 @@
     <link rel="icon" type="image/png" href="/JS.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Josh Sigurdson</title>
+    <!-- Start the hero download at once; the loader below waits on it -->
+    <link rel="preload" as="image" href="/hero.webp" fetchpriority="high" />
     <script>
     // Set before first paint so there is no flash: saved choice, else the system setting.
     document.documentElement.dataset.theme = localStorage.getItem('theme') ||
@@ -42,13 +44,16 @@
       </svg>
     </div>
     <script>
-      // Always run the full signature, then wait for every image, script and font before revealing.
+      // Always run the full signature, then wait for the hero photo (downloaded and decoded) and the fonts before revealing.
+      // Other images load after: waiting on all of them is what kept the loader up.
       ;(() => {
         const l = document.getElementById('loader')
         const stop = (e) => e.stopPropagation() // keep Lenis from scrolling the page behind the loader
         l.addEventListener('wheel', stop); l.addEventListener('touchmove', stop)
+        const hero = new Image()
+        hero.src = '/hero.webp' // same URL as the preload and the page's <img>, so it is fetched once
         const ready = Promise.all([
-          new Promise((r) => addEventListener('load', r)),
+          hero.decode().catch(() => {}), // a failed hero still opens the site
           new Promise((r) => setTimeout(r, 2600)), // the signature plus a beat
         ]).then(() => document.fonts.ready)
         // Cap: a stalled image should never trap visitors behind the loader.

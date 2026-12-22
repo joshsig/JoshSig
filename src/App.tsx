@@ -91,12 +91,14 @@ function Site() {
   // Reveal [data-reveal] elements as they enter the view and hide them as they leave, both directions; reruns when the page swaps.
   // Show and hide use different lines: a hidden element sits 48px lower, so one shared line made it flicker at the edge.
   useEffect(() => {
-    const show = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in') }),
-      { rootMargin: '-8% 0px -8% 0px' })
+    const reveal = (entries: IntersectionObserverEntry[]) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in') })
+    const show = new IntersectionObserver(reveal, { rootMargin: '-8% 0px -8% 0px' })
+    // Phones: Experience entries are tall, so wait until one is 30% up the screen before it slides in
+    const showLate = new IntersectionObserver(reveal, { rootMargin: '-8% 0px -30% 0px' })
     const hide = new IntersectionObserver((entries) => entries.forEach((e) => { if (!e.isIntersecting) e.target.classList.remove('in') }),
       { rootMargin: '80px 0px 80px 0px' })
-    document.querySelectorAll('[data-reveal]').forEach((el) => { show.observe(el); hide.observe(el) })
-    return () => { show.disconnect(); hide.disconnect() }
+    document.querySelectorAll('[data-reveal]').forEach((el) => { (mobile.matches && el.closest('.exp') ? showLate : show).observe(el); hide.observe(el) })
+    return () => { show.disconnect(); showLate.disconnect(); hide.disconnect() }
   }, [current])
 
   const goRef = useRef(go)

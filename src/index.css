@@ -338,6 +338,14 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
   .layers .b { width: 66vw; height: 66vw; align-self: flex-end; }
   .layers .c { width: 72vw; height: 88vw; }
   .note { position: relative; left: auto; bottom: auto; font-size: 1.2rem; }
+  /* WORK drifts up through the section and reaches the top of the screen (just under the buttons) as the section ends.
+     Scroll-driven, so the browser runs it with the scroll itself: no JS and no stutter. Unsupported browsers keep it centred. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .layers { view-timeline: --work; }
+      .giant { place-items: start center; padding-top: 5rem; animation: work-drift linear both; animation-timeline: --work; animation-range: entry 0% contain 100%; }
+    }
+  }
   .p-head h1 { font-size: 12vw; }
   .p-hero { height: 60svh; }
   .p-pair figure { height: 55vh; }
@@ -361,3 +369,6 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
   0%, 14%, 100% { transform: none; }
   5% { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
 }
+
+/* % is of .giant's own height, which is the section's: lands its top on the screen top when the section's bottom meets the screen bottom */
+@keyframes work-drift { to { translate: 0 calc(100% - 100svh); } }
