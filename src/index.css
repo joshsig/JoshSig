@@ -70,10 +70,10 @@ h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85
 .hero h1 .word > span::before { content: attr(data-prev); position: absolute; inset: 0 0 50%; overflow: hidden; padding-top: 0.1em; border-radius: 0.06em 0.06em 0 0;
   background: color-mix(in srgb, var(--indigo), #fff 7%); transform-origin: bottom; opacity: 0; }
 .hero h1 .word { display: block; perspective: 4em; } /* depth for the falling flaps */
-.hero h1 .word > span { display: inline-block; cursor: default; transition: color 0.6s ease; }
+.hero h1 .word > span { display: inline-block; cursor: default; transition: color 1.8s ease; } /* the fade back out; hover sets its own quicker fade in */
 .hero h1 .word > span { color: rgb(from var(--cyan) r g b / 0.6); } /* letters sit back; the tiles stay solid */
 /* Hover: the letter fades to tangerine while its tile flips back round to itself (flipOnHover in Home.tsx) */
-@media (hover: hover) { .hero h1 .word > span:hover { color: var(--tangerine); } }
+@media (hover: hover) { .hero h1 .word > span:hover { color: var(--tangerine); transition-duration: 0.15s; } }
 .bottom { bottom: auto; height: 100vh; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 5vw 2.5rem; pointer-events: none; } /* 100vh: bottom of the first screen, not the 130vh hero; pointer-events lets hover reach the name */
 /* Bottom of the first screen, not of the 130vh hero, so it shows on load */
 .credit { position: absolute; right: 1.5rem; top: calc(100vh - 1.4rem); margin: 0; font: 400 0.6rem/1 var(--font-body); letter-spacing: 0.04em; text-transform: lowercase; opacity: 0.4; }
