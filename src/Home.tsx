@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
+import { useLenis } from 'lenis/react'
 import { img, projects, sections } from './projects'
 
 // No employer names on purpose: roles and the work handled only.
@@ -103,6 +104,17 @@ export default function Home({ morphId, onOpen, onGo }: Props) {
     e.preventDefault()
     onOpen(id)
   }
+  // Hero button: the cloud turns orange first, then the page moves. Under a mouse it is orange already, so it goes at once.
+  const lenis = useLenis()
+  const goLit = (section: string) => (e: MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault()
+    const a = e.currentTarget
+    if (a.parentElement!.querySelector('.lit')) return // already on its way
+    if (matchMedia('(hover: hover)').matches && a.matches(':hover')) return onGo(section)
+    a.classList.add('lit')
+    lenis?.stop() // hold the page still while the cloud changes; onGo starts it again
+    setTimeout(() => { a.classList.remove('lit'); onGo(section) }, 550) // the 0.5s colour fade in index.css, plus a beat
+  }
   const name = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (flapped || matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -116,9 +128,9 @@ export default function Home({ morphId, onOpen, onGo }: Props) {
   return (
     <>
       <section id="home" className="hero">
-        <div className="layer hero-bg"><img data-speed="-0.35" src="/hero.webp" alt="" /></div>
-        <div className="layer center">
-          <div className="hero-mid" data-speed="0.15">
+        <div className="layer hero-bg">
+          <div className="hero-photo" data-speed="-0.35">
+            <img src="/hero.webp" alt="" />
             {/* Tears the hero buttons' soft puffs into wispy vapour: noise bends the edges, then thins the body */}
             <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
               <filter id="cloud" x="-20%" y="-30%" width="140%" height="160%" colorInterpolationFilters="sRGB">
@@ -131,9 +143,13 @@ export default function Home({ morphId, onOpen, onGo }: Props) {
             </svg>
             <nav className="hero-nav" aria-label="Sections" data-flash="off">
               {sections.filter((x) => x.id !== 'home').map((x) => (
-                <a key={x.id} href={`/#${x.id}`} onClick={(e) => { e.preventDefault(); onGo(x.id) }}>{x.title}</a>
+                <a key={x.id} href={`/#${x.id}`} onClick={goLit(x.id)}>{x.title}</a>
               ))}
             </nav>
+          </div>
+        </div>
+        <div className="layer center">
+          <div className="hero-mid" data-speed="0.15">
             <h1 ref={name} aria-label="Josh Sigurdson">
               {['Josh', 'Sigurdson'].map((word) => (
                 <span key={word} className="word" aria-hidden="true">

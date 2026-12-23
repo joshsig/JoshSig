@@ -7,6 +7,7 @@ const gallery = (id: string) => [1, 2, 3, 4].map((n) => img(`${id}-${n}`, 1400, 
 
 // Menu and hero buttons. Ids match the section ids on the home page.
 export const sections = [
+  { id: 'home', title: 'Home' },
   { id: 'about', title: 'About' },
   { id: 'experience', title: 'Experience' },
   { id: 'skills', title: 'Skills' },

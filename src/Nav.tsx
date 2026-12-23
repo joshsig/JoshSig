@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { img, sections as pages } from './projects'
 
-const sections = pages.map((s) => ({ ...s, image: img(s.id === 'home' ? 'hero' : `nav-${s.id}`, 2000, 1400) }))
+const sections = pages.map((s) => ({ ...s, image: s.id === 'home' ? '/hero.webp' : img(`nav-${s.id}`, 2000, 1400) }))
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 

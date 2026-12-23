@@ -95,7 +95,9 @@ function Site() {
     if (next === current) {
       setNavOpen(false)
       lenis?.start() // restart now: a later start() resets Lenis and cancels the scroll below
-      if (section && lenis) lenis.scrollTo(`#${section}`, { force: true })
+      lenis?.reset() // drop any scroll still gliding
+      // lock: a flick's leftover wheel or touch events would otherwise replace this scroll and strand the page short
+      if (section && lenis) lenis.scrollTo(`#${section}`, { force: true, lock: true })
       else if (section) document.getElementById(section)?.scrollIntoView()
       return
     }
