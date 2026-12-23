@@ -42,6 +42,7 @@ type Props = { open: boolean; onToggle: () => void; onGo: (section: string) => v
 // Full-screen drawer. Hovering an item blurs the others and reveals that item's image.
 export default function Nav({ open, onToggle, onGo }: Props) {
   const [active, setActive] = useState<number | null>(null)
+  const [picked, setPicked] = useState<number | null>(null) // stays set while the drawer closes, for the touch blur
   const button = useRef<HTMLButtonElement>(null)
   const first = useRef<HTMLAnchorElement>(null)
   const icon = useRef<SVGSVGElement>(null)
@@ -80,7 +81,7 @@ export default function Nav({ open, onToggle, onGo }: Props) {
 
   return (
     <>
-      <button ref={button} className="menu-btn" aria-expanded={open} aria-controls="site-nav" aria-label={open ? 'Close menu' : 'Menu'} onClick={onToggle}>
+      <button ref={button} className="menu-btn" aria-expanded={open} aria-controls="site-nav" aria-label={open ? 'Close menu' : 'Menu'} onClick={() => { setPicked(null); onToggle() }}>
         {/* Traced from the supplied icon; the bottom row is the top row mirrored, so one set of keyframes drives both */}
         <svg className="menu-icon" ref={icon} viewBox="0 0 24 24" aria-hidden="true">
           <IconRow />
@@ -99,11 +100,12 @@ export default function Nav({ open, onToggle, onGo }: Props) {
             <li key={it.id} style={{ '--d': i } as React.CSSProperties}>
               <a
                 ref={i === 0 ? first : undefined}
+                className={picked === i ? 'picked' : undefined}
                 href={`/#${it.id}`}
                 onPointerEnter={() => setActive(i)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                onClick={(e) => { e.preventDefault(); onGo(it.id) }}
+                onClick={(e) => { e.preventDefault(); setPicked(i); onGo(it.id) }}
               >
                 <span className="nav-num">0{i + 1}</span>{it.title}
               </a>

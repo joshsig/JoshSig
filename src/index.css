@@ -206,6 +206,12 @@ html.vt-page::view-transition-new(root) { animation: 0.6s cubic-bezier(0.22, 1, 
 .flashlight.on { scale: 1; }
 @media (prefers-reduced-motion: reduce) { .flashlight { transition: none; } }
 
+/* Touch: the tap ring gets its own transition layer, or the opening project's image would cover it */
+.cursor-layer.tap { view-transition-name: tap-ring; }
+::view-transition-group(tap-ring) { z-index: 3; }
+::view-transition-old(tap-ring) { display: none; }
+::view-transition-new(tap-ring) { animation: none; }
+
 /* Project-image cursor: brackets fade, a ring with an open centre grows */
 .cursor svg { transition: opacity 0.25s, scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .ring { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; border: 14px solid #fff; scale: 0.2; opacity: 0; transition: scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s; }
@@ -442,6 +448,16 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
 
 /* Touch screens: hover never fires, so the same effects play on their own */
 @media (hover: none) {
+  /* Hero buttons take their hover colours at once on press, so a quick tap shows, then fade back */
+  .hero-nav a:active { color: var(--indigo); text-shadow: 0 0 3px rgb(from currentColor r g b / 0.45); }
+  .hero-nav a:active::before, .hero-nav a:active::after { color: var(--tangerine); }
+  .hero-nav a:active, .hero-nav a:active::before, .hero-nav a:active::after { transition-duration: 0s; }
+  /* Back button inverts and its arrow stretches at once on press, then eases back */
+  .back:active { background: var(--ink); color: var(--bg); transition-duration: 0s, 0s, 0.15s; }
+  .back:active .back-head { translate: -3px 0; transition-duration: 0s; }
+  .back:active .back-shaft { scale: 1.2 1; transition-duration: 0s; }
+  /* The tapped menu link stays sharp while the rest blur back and the drawer closes */
+  .nav-list:has(.picked) a:not(.picked) { filter: blur(6px); opacity: 0.35; }
   /* Next project fills as soon as it scrolls into view */
   .p-next.in .liquid { --wx: 0%; }
   /* Tapped tiles dip, as hover dims them on desktop */

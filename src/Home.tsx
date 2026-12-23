@@ -85,8 +85,14 @@ function flip(el: HTMLElement, flips: number, delay = 65) {
 function splitFlap(h1: HTMLElement) {
   h1.querySelectorAll<HTMLElement>('.word > span').forEach((el, i) => flip(el, 12 + Math.floor(Math.random() * 10), 120 + i * 70)) // board ripples left to right
 }
-const flipOnHover = (e: PointerEvent<HTMLElement>) => {
-  if (e.pointerType !== 'touch' && !matchMedia('(prefers-reduced-motion: reduce)').matches) flip(e.currentTarget, 8)
+const flipLetter = (el: HTMLElement) => {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) flip(el, 8)
+}
+const flipOnHover = (e: PointerEvent<HTMLElement>) => { if (e.pointerType !== 'touch') flipLetter(e.currentTarget) }
+// Touch has no hover: a tap flips the letter and fades it to tangerine and back. A click, so a scroll that starts on the name does nothing.
+const flipOnTap = (e: MouseEvent<HTMLElement>) => {
+  flipLetter(e.currentTarget)
+  e.currentTarget.animate([{}, { color: 'var(--tangerine)', offset: 0.4 }, {}], { duration: 1200, easing: 'ease' })
 }
 
 type Props = { morphId: string | null; onOpen: (id: string) => void; onGo: (section: string) => void }
@@ -131,7 +137,7 @@ export default function Home({ morphId, onOpen, onGo }: Props) {
             <h1 ref={name} aria-label="Josh Sigurdson">
               {['Josh', 'Sigurdson'].map((word) => (
                 <span key={word} className="word" aria-hidden="true">
-                  {[...word].map((ch, i) => <span key={i} onPointerEnter={flipOnHover}>{ch}</span>)}
+                  {[...word].map((ch, i) => <span key={i} onPointerEnter={flipOnHover} onClick={flipOnTap}>{ch}</span>)}
                 </span>
               ))}
             </h1>

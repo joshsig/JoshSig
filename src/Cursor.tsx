@@ -13,6 +13,34 @@ function overText(x: number, y: number) {
   return [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && !!n.textContent!.trim())
 }
 
+// Touch screens have no cursor: a tap plays its two effects once, at the tap point.
+function TapEffects() {
+  const light = useRef<HTMLDivElement>(null)
+  const ring = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (reduced) return
+    const tap = (e: globalThis.MouseEvent) => {
+      const el = e.target as Element
+      const at = `${e.clientX}px ${e.clientY}px`
+      if (el.closest('.project-link')) {
+        ring.current!.style.translate = at
+        ring.current!.animate([{ scale: 0.2, opacity: 0 }, { scale: 1, opacity: 1, offset: 0.5 }, { scale: 1.6, opacity: 0 }], { duration: 700, easing: 'ease-out' })
+      } else if (!el.closest('a, button, .hero h1') && overText(e.clientX, e.clientY)) { // those have tap effects of their own
+        light.current!.style.translate = at
+        light.current!.animate([{ scale: 0, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }, { scale: 1, offset: 0.4 }, { scale: 1, offset: 0.65, easing: 'ease-in' }, { scale: 0 }], 900)
+      }
+    }
+    document.addEventListener('click', tap, true) // capture: runs before the page swaps
+    return () => document.removeEventListener('click', tap, true)
+  }, [])
+  return (
+    <>
+      <div className="flashlight-layer" aria-hidden="true"><div className="flashlight" ref={light} /></div>
+      <div className="cursor-layer tap" aria-hidden="true"><span className="ring" ref={ring} /></div>
+    </>
+  )
+}
+
 // Fullscreen-icon cursor with a dot; trailing dots each ease toward the one ahead.
 export default function Cursor() {
   const main = useRef<HTMLDivElement>(null)
@@ -51,7 +79,7 @@ export default function Cursor() {
     return () => { removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
   }, [])
 
-  if (!fine) return null
+  if (!fine) return <TapEffects />
   return (
     <>
     {/* Own layer so its inversion happens before the cursor's, keeping the cursor visible inside it */}
