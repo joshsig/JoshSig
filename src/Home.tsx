@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { img, projects, sections } from './projects'
 
 // No employer names on purpose: roles and the work handled only.
@@ -66,23 +66,27 @@ function Curve({ d, fill, top = false }: { d: string; fill: string; top?: boolea
 // Split-flap board: each letter flips through the alphabet in order and lands on its own letter.
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 let flapped = false // once per visit: coming back from a project page shows the name settled
+function flip(el: HTMLElement, flips: number, delay = 65) {
+  const final = el.textContent!
+  const end = ABC.indexOf(final.toUpperCase())
+  if (end < 0 || el.dataset.flipping) return // mid-flip the text is not its own letter
+  el.dataset.flipping = 'true'
+  let step = flips // flips left before landing
+  const show = () => {
+    el.dataset.prev = el.textContent!
+    el.textContent = step ? ABC[(end - step + 52) % 26] : final
+    // the old top half falls over the hinge, uncovering the new letter
+    el.animate([{ opacity: 1, transform: 'rotateX(0)' }, { opacity: 1, transform: 'rotateX(-90deg)' }], { duration: 60, easing: 'ease-in', pseudoElement: '::before' })
+  }
+  const tick = () => { step--; show(); if (step) setTimeout(tick, 65); else delete el.dataset.flipping }
+  show() // first card shows at once, so nothing blank flashes when the loader lifts
+  setTimeout(tick, delay)
+}
 function splitFlap(h1: HTMLElement) {
-  const spans = [...h1.querySelectorAll<HTMLElement>('.word > span')]
-  spans.forEach((el, i) => {
-    const final = el.textContent!
-    const end = ABC.indexOf(final.toUpperCase())
-    if (end < 0) return
-    let step = 12 + Math.floor(Math.random() * 10) // flips left before landing
-    const show = () => {
-      el.dataset.prev = el.textContent!
-      el.textContent = step ? ABC[(end - step + 52) % 26] : final
-      // the old top half falls over the hinge, uncovering the new letter
-      el.animate([{ opacity: 1, transform: 'rotateX(0)' }, { opacity: 1, transform: 'rotateX(-90deg)' }], { duration: 60, easing: 'ease-in', pseudoElement: '::before' })
-    }
-    const tick = () => { step--; show(); if (step) setTimeout(tick, 65) }
-    show() // first card shows at once, so nothing blank flashes when the loader lifts
-    setTimeout(tick, 120 + i * 70) // board ripples left to right
-  })
+  h1.querySelectorAll<HTMLElement>('.word > span').forEach((el, i) => flip(el, 12 + Math.floor(Math.random() * 10), 120 + i * 70)) // board ripples left to right
+}
+const flipOnHover = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== 'touch' && !matchMedia('(prefers-reduced-motion: reduce)').matches) flip(e.currentTarget, 8)
 }
 
 type Props = { morphId: string | null; onOpen: (id: string) => void; onGo: (section: string) => void }
@@ -127,7 +131,7 @@ export default function Home({ morphId, onOpen, onGo }: Props) {
             <h1 ref={name} aria-label="Josh Sigurdson">
               {['Josh', 'Sigurdson'].map((word) => (
                 <span key={word} className="word" aria-hidden="true">
-                  {[...word].map((ch, i) => <span key={i}>{ch}</span>)}
+                  {[...word].map((ch, i) => <span key={i} onPointerEnter={flipOnHover}>{ch}</span>)}
                 </span>
               ))}
             </h1>

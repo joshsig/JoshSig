@@ -52,14 +52,10 @@ h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85
 .hero h1 .word > span::before { content: attr(data-prev); position: absolute; inset: 0 0 50%; overflow: hidden; padding-top: 0.1em; border-radius: 0.06em 0.06em 0 0;
   background: color-mix(in srgb, var(--indigo), #fff 7%); transform-origin: bottom; opacity: 0; }
 .hero h1 .word { display: block; perspective: 4em; } /* depth for the falling flaps */
-.hero h1 .word > span { display: inline-block; cursor: default; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4), color 0.3s; }
+.hero h1 .word > span { display: inline-block; cursor: default; transition: color 0.6s ease; }
 .hero h1 .word > span { color: rgb(from var(--cyan) r g b / 0.6); } /* letters sit back; the tiles stay solid */
-/* Hover: the letter under the pointer leaps and turns tangerine, its neighbours lift in a falling wave */
-@media (hover: hover) { /* a tap would leave the letter stuck up; touch screens get the wave below instead */
-.hero h1 .word > span:hover { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
-.hero h1 .word > span:has(+ span:hover), .hero h1 .word > span:hover + span { transform: translateY(-0.09em); }
-.hero h1 .word > span:has(+ span + span:hover), .hero h1 .word > span:hover + span + span { transform: translateY(-0.035em); }
-}
+/* Hover: the letter fades to tangerine while its tile flips back round to itself (flipOnHover in Home.tsx) */
+@media (hover: hover) { .hero h1 .word > span:hover { color: var(--tangerine); } }
 .bottom { bottom: auto; height: 100vh; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 5vw 2.5rem; pointer-events: none; } /* 100vh: bottom of the first screen, not the 130vh hero; pointer-events lets hover reach the name */
 /* Bottom of the first screen, not of the 130vh hero, so it shows on load */
 .credit { position: absolute; right: 1.5rem; top: calc(100vh - 1.4rem); margin: 0; font: 400 0.6rem/1 var(--font-body); letter-spacing: 0.04em; text-transform: lowercase; opacity: 0.4; }
@@ -121,7 +117,7 @@ footer h2 { font-size: 20vw; }
 
 /* Project page */
 .project { background: var(--bg); min-height: 100vh; }
-.back { position: fixed; top: 1.5rem; left: 1.5rem; z-index: 10; padding: 0.5rem; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--font-display); cursor: pointer;
+.back { position: fixed; top: 1.5rem; left: 1.5rem; z-index: 310; /* above the blur bands, below the nav drawer */ padding: 0.5rem; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--font-display); cursor: pointer;
   transition: background 0.3s, color 0.3s, scale 0.15s; } /* sized and drawn like the menu button opposite */
 .back-icon { display: block; width: calc(1lh + 0.4rem); height: calc(1lh + 0.4rem); fill: none; stroke: currentColor; stroke-width: 1.33; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .back-shaft, .back-head { transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -271,6 +267,12 @@ html::-webkit-scrollbar { display: none; }
 .scroll-thumb { position: absolute; top: 0; right: 4px; width: 4px; border-radius: 4px; background: var(--ink); opacity: 0.35; will-change: transform;
   transition: width 0.2s, opacity 0.2s; }
 .scrollbar:hover .scroll-thumb, .scroll-thumb.dragging { width: 8px; opacity: 0.7; }
+
+/* Blur bands pinned to the bottom and, smaller, the top of the screen, fading out inward; under the scrollbar and the nav drawer */
+body::before, body::after { content: ''; position: fixed; inset: auto 0 0; z-index: 300; height: clamp(56px, 10vh, 110px); pointer-events: none;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent); mask-image: linear-gradient(to top, #000 30%, transparent); }
+body::before { inset: 0 0 auto; height: clamp(28px, 5vh, 55px); -webkit-mask-image: linear-gradient(#000 30%, transparent); mask-image: linear-gradient(#000 30%, transparent); }
 
 /* joshsig additions */
 .frames .lede { font: 500 clamp(1.2rem, 2vw, 1.8rem)/1.35 var(--font-sub); max-width: 48ch; margin: -4vh 0 10vh; }
@@ -446,16 +448,6 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
   .project-link img { transition: filter 0.3s, scale 0.3s; }
   .project-link:active img { filter: brightness(0.85); scale: 0.97; }
 }
-@media (hover: none) and (prefers-reduced-motion: no-preference) {
-  /* The name's hover leap runs as a wave through the letters every few seconds, after the intro */
-  .loaded .hero h1 .word > span { animation: hero-letter 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(0.55s + var(--i) * 45ms) both,
-    leap 6s ease-in-out calc(2.6s + var(--i) * 70ms) infinite; }
-}
-@keyframes leap {
-  0%, 14%, 100% { transform: none; }
-  5% { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
-}
-
 /* % is of .giant's own height, which is the section's. The 80vh footer leaves 20vh of the section on screen at the page's end;
    5rem cancels .giant's top padding, so WORK lands at the top of that strip. */
 @keyframes work-drift { to { translate: 0 calc(100% - 20vh - 5rem); } }
