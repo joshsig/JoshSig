@@ -409,6 +409,7 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
   img { will-change: auto; } /* one GPU layer per image costs more than it buys without parallax */
   .scrollbar { display: none; }
   .exp-scroll { --w: 88vw; scroll-snap-type: x mandatory; } /* not on desktop: it pulls single wheel notches back */
+  .exp-card { height: auto; min-height: 88vh; } /* grows when the text needs more than a short screen; the row keeps all cards equal */
   /* Drops the desktop loop's inline styles if the window shrinks to this size */
   .exp h2, .stack-title, .exp-card, .exp-card img { transform: none !important; translate: none !important; filter: none !important; visibility: visible !important; }
 }
