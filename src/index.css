@@ -25,29 +25,55 @@ h1, h2 { margin: 0; font-weight: 800; letter-spacing: -0.04em; line-height: 0.85
 .hero { position: relative; height: 130vh; overflow: hidden; color: var(--cyan); } /* always over a darkened photo */
 .layer { position: absolute; inset: 0; }
 .layer img { height: 140%; margin-top: -20vh; filter: brightness(0.55); }
-.center { display: grid; place-items: center; }
-.hero h1 { font-size: clamp(4rem, 15vw, 16rem); text-align: center; mix-blend-mode: difference; }
-.hero h1 .word { display: block; }
+.center { bottom: auto; height: 100vh; display: grid; place-items: center; padding: 5.5rem 5vw; } /* first screen, not the 130vh hero; padding clears the fixed menu/theme buttons */
+.hero-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem 1rem; margin-bottom: 2rem; } /* row gap leaves room for the cloud puffs */
+/* Clouds: soft puffs torn into vapour by the #cloud filter (Home.tsx). ::before is the body, ::after a wisp that drifts off and dissolves. Grey sampled from the clouds in the darkened hero photo. */
+.hero-nav a { position: relative; isolation: isolate; padding: 0.7rem 1.3rem; border-radius: 999px; color: rgb(233 237 236 / 0.75); font: 700 0.85rem/1 var(--font-display); text-decoration: none; text-shadow: 0 0 3px rgb(from currentColor r g b / 0.55), 0 0 9px rgb(48 58 70 / 0.75), 0 0 16px rgb(48 58 70 / 0.6); transition: color 0.5s, text-shadow 0.5s; } /* letter edges bleed into the vapour; the slate halo reads as cloud shading and keeps contrast */
+.hero-nav a::before, .hero-nav a::after { content: ''; position: absolute; z-index: -1; inset: -1.3rem -1rem -0.8rem; color: #7e8587; opacity: 0.8; filter: url(#cloud); pointer-events: none; transition: color 0.5s;
+  background: radial-gradient(48% 34% at 50% 62%, currentColor 55%, transparent), radial-gradient(24% 38% at 38% 42%, currentColor 30%, transparent), radial-gradient(20% 30% at 62% 46%, currentColor 30%, transparent); }
+.hero-nav a::after { opacity: 0.3; }
+.hero-nav a:nth-child(even)::before { scale: -1 1; } /* mirrored, so neighbours don't match */
+@media (hover: hover) { .hero-nav a:hover { color: var(--indigo); text-shadow: 0 0 3px rgb(from currentColor r g b / 0.45); } .hero-nav a:hover::before, .hero-nav a:hover::after { color: var(--tangerine); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-nav a::before { animation: cloud-drift 9s ease-in-out infinite alternate; }
+  .hero-nav a::after { animation: cloud-dissipate 8s ease-out infinite; }
+  .hero-nav a:nth-child(even)::before, .hero-nav a:nth-child(even)::after { animation-delay: -4s; }
+  .hero-nav a:nth-child(3n)::before, .hero-nav a:nth-child(3n)::after { animation-delay: -6.5s; }
+}
+@keyframes cloud-drift { from { translate: -3px 1px; opacity: 0.85; } to { translate: 4px -2px; opacity: 0.7; } }
+@keyframes cloud-dissipate { from { transform: none; opacity: 0; } 25% { opacity: 0.45; } to { transform: translate(1.6rem, -0.7rem) scale(1.35); opacity: 0; } }
+.hero-nav a:focus-visible { outline: 3px solid var(--watermelon); outline-offset: 3px; }
+.hero h1 { font-size: clamp(2rem, 10vw, 11rem); text-align: center; } /* 10vw: nine SIGURDSON tiles fit a phone */
+/* Split-flap tiles: indigo board, cyan letters, a hinge line across the middle. Fixed width like a real board. */
+.hero h1 .word > span { position: relative; width: 0.8em; margin: 0 0.03em 0.08em; padding: 0.1em 0 0.06em; text-align: center; border-radius: 0.06em;
+  background: linear-gradient(color-mix(in srgb, var(--indigo), #fff 7%) 50%, var(--indigo) 50%); box-shadow: 0 0.04em 0.1em rgb(0 0 0 / 0.45); }
+.hero h1 .word > span::after { content: ''; position: absolute; inset: calc(50% - 0.012em) 0 auto; height: 0.024em; background: rgb(0 0 0 / 0.55); }
+/* The falling top flap carries the previous letter (data-prev, set in Home.tsx); hidden until a flip animates it */
+.hero h1 .word > span::before { content: attr(data-prev); position: absolute; inset: 0 0 50%; overflow: hidden; padding-top: 0.1em; border-radius: 0.06em 0.06em 0 0;
+  background: color-mix(in srgb, var(--indigo), #fff 7%); transform-origin: bottom; opacity: 0; }
+.hero h1 .word { display: block; perspective: 4em; } /* depth for the falling flaps */
 .hero h1 .word > span { display: inline-block; cursor: default; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4), color 0.3s; }
+.hero h1 .word > span { color: rgb(from var(--cyan) r g b / 0.6); } /* letters sit back; the tiles stay solid */
 /* Hover: the letter under the pointer leaps and turns tangerine, its neighbours lift in a falling wave */
 @media (hover: hover) { /* a tap would leave the letter stuck up; touch screens get the wave below instead */
 .hero h1 .word > span:hover { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
 .hero h1 .word > span:has(+ span:hover), .hero h1 .word > span:hover + span { transform: translateY(-0.09em); }
 .hero h1 .word > span:has(+ span + span:hover), .hero h1 .word > span:hover + span + span { transform: translateY(-0.035em); }
 }
-.bottom { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 35vh; pointer-events: none; } /* lets hover reach the name */
+.bottom { bottom: auto; height: 100vh; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 5vw 2.5rem; pointer-events: none; } /* 100vh: bottom of the first screen, not the 130vh hero; pointer-events lets hover reach the name */
 /* Bottom of the first screen, not of the 130vh hero, so it shows on load */
 .credit { position: absolute; right: 1.5rem; top: calc(100vh - 1.4rem); margin: 0; font: 400 0.6rem/1 var(--font-body); letter-spacing: 0.04em; text-transform: lowercase; opacity: 0.4; }
-.bottom p { font: 500 0.9rem/1 var(--font-sub); letter-spacing: 0.1em; text-transform: uppercase; }
+.bottom p { font: italic 700 0.9rem/1 var(--font-sub); letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* Section dividers: see Curve in Home.tsx */
 .frames, .exp { position: relative; }
-.curve { position: absolute; left: 0; bottom: -1px; z-index: 1; width: 100%; height: clamp(60px, 14vh, 160px); pointer-events: none; } /* -1px hides the seam */
-.curve.top { top: -1px; bottom: auto; }
+.curve { position: absolute; left: 0; bottom: -3px; z-index: 1; width: 100%; height: clamp(60px, 14vh, 160px); pointer-events: none; } /* overlap hides the seam */
+.curve.top { top: -3px; bottom: auto; }
 /* The curve is the nearer layer, so it casts onto the section it overlaps: a tight contact shadow plus a soft lift.
-   clip-path runs after filter, so it trims the blur that would leak past the straight edge into the same-colour section. */
-.curve { --shade: rgb(0 0 0 / 0.14); filter: drop-shadow(0 -2px 2px var(--shade)) drop-shadow(0 -12px 22px var(--shade)); clip-path: inset(-200px 0 0 0); }
-.curve.top { filter: drop-shadow(0 2px 2px var(--shade)) drop-shadow(0 12px 22px var(--shade)); clip-path: inset(0 0 -200px 0); }
+   clip-path runs after filter, so it trims the blur that would leak past the straight edge into the same-colour section.
+   The 2px inset cuts inside the solid fill: the shape's own antialiased edge lets the shadow show through as a hairline. */
+.curve { --shade: rgb(0 0 0 / 0.14); filter: drop-shadow(0 -2px 2px var(--shade)) drop-shadow(0 -12px 22px var(--shade)); clip-path: inset(-200px 0 2px 0); }
+.curve.top { filter: drop-shadow(0 2px 2px var(--shade)) drop-shadow(0 12px 22px var(--shade)); clip-path: inset(2px 0 -200px 0); }
 :root[data-theme='dark'] .curve { --shade: rgb(0 0 0 / 0.5); }
 
 /* Layered speeds: collage */
@@ -95,7 +121,19 @@ footer h2 { font-size: 20vw; }
 
 /* Project page */
 .project { background: var(--bg); min-height: 100vh; }
-.back { position: fixed; top: 1.5rem; left: 1.5rem; z-index: 10; padding: 0.7rem 1.1rem; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 0.85rem var(--font-sub); cursor: pointer; }
+.back { position: fixed; top: 1.5rem; left: 1.5rem; z-index: 10; padding: 0.5rem; overflow: hidden; border: 2px solid var(--ink); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 0.85rem var(--font-display); cursor: pointer;
+  transition: background 0.3s, color 0.3s, scale 0.15s; } /* sized and drawn like the menu button opposite */
+.back-icon { display: block; width: calc(1lh + 0.4rem); height: calc(1lh + 0.4rem); fill: none; stroke: currentColor; stroke-width: 1.33; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.back-shaft, .back-head { transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.back-shaft { transform-box: fill-box; transform-origin: right center; }
+/* Hover: the arrow leans left, head first, shaft stretching after it */
+@media (hover: hover) {
+  .back:hover { background: var(--ink); color: var(--bg); }
+  .back:hover .back-head { translate: -3px 0; }
+  .back:hover .back-shaft { scale: 1.2 1; }
+}
+.back:active { scale: 0.9; }
+@media (prefers-reduced-motion: reduce) { .back, .back-shaft, .back-head { transition: none; } }
 .back:focus-visible { outline: 3px solid var(--watermelon); outline-offset: 3px; }
 .p-hero { height: 85vh; overflow: hidden; }
 .p-hero img { will-change: auto; }
@@ -243,15 +281,6 @@ footer p { font-size: 1.2rem; max-width: 40ch; margin: 0; }
 .socials a, .p-head dd a { color: inherit; }
 .socials a:focus-visible, .p-head dd a:focus-visible { outline: 3px solid var(--watermelon); outline-offset: 3px; }
 .frames .lede { margin-bottom: 0; }
-.exp { padding: 16vh 5vw 20vh; background: var(--bg-alt); }
-.exp h2 { font-size: clamp(3rem, 9vw, 9rem); color: var(--teal); margin-bottom: 10vh; }
-.exp ol { list-style: none; margin: 0; padding: 0; }
-.exp ol > li { display: grid; grid-template-columns: minmax(9rem, 1fr) 3fr; gap: 3vw; padding: 5vh 0; border-top: 1px solid var(--line); }
-.exp-years { font: 700 1rem var(--font-sub); color: var(--ink-soft); }
-.exp h3 { margin: 0; font: 800 clamp(1.6rem, 3vw, 2.6rem)/1.05 var(--font-display); letter-spacing: -0.02em; }
-.exp-where { margin: 0.5rem 0 1.5rem; font: 400 1.1rem var(--font-sub); color: var(--ink-soft); }
-.exp ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.6rem; max-width: 60ch; font-size: 1.1rem; line-height: 1.45; }
-@media (max-width: 760px) { .exp ol > li { grid-template-columns: 1fr; gap: 1rem; } }
 .highlight { font: italic 700 1em var(--font-sub); color: #fff; padding: 0 0.15em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
   background: linear-gradient(var(--teal), var(--teal)) left / 100% 100% no-repeat; } /* teal: white text holds contrast on it in both themes */
 /* The marker sweeps across as the paragraph scrolls in */
@@ -269,15 +298,14 @@ footer p { font-size: 1.2rem; max-width: 40ch; margin: 0; }
     transition-delay: calc(var(--i, 0) * 110ms);
   }
   [data-reveal].in { opacity: 1; transform: none; }
-  /* Hero intro, held until the loader's doors open: photo settles, letters spring up out of a blur, tagline last.
-     Uses translate/rotate/scale so the hover's transform still composes on top. */
-  html:not(.loaded) .hero-bg, html:not(.loaded) .hero h1 .word > span, html:not(.loaded) .bottom p { visibility: hidden; }
+  /* Hero intro, held until the loader's doors open: photo settles, name flips in like a split-flap board (Home.tsx), tagline last. */
+  html:not(.loaded) .hero-bg, html:not(.loaded) .hero h1 .word > span, html:not(.loaded) .hero-nav, html:not(.loaded) .bottom p { visibility: hidden; }
+  .loaded .hero-nav { animation: hero-nav 3s ease-in-out 1.2s both; }
   .loaded .hero-bg { animation: hero-bg 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
-  .loaded .hero h1 .word > span { animation: hero-letter 1.1s cubic-bezier(0.2, 0.9, 0.25, 1.15) calc(0.55s + var(--i) * 45ms) both; }
   .loaded .bottom p { animation: hero-tag 1s ease-out 1.4s both; }
 }
+@keyframes hero-nav { from { opacity: 0; } }
 @keyframes hero-bg { from { scale: 1.25; opacity: 0; } }
-@keyframes hero-letter { from { translate: 0 0.9em; rotate: 12deg; opacity: 0; filter: blur(14px); } }
 @keyframes hero-tag { from { opacity: 0; letter-spacing: 0.6em; } }
 @media (prefers-reduced-motion: no-preference) {
   /* Wipes clip the image inside, never the observed frame: a clipped frame is invisible to IntersectionObserver */
@@ -294,24 +322,79 @@ html.vt-theme::view-transition-new(root) { animation: 0.75s cubic-bezier(0.7, 0,
   to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); }
 }
 
-/* Job titles: palette colours only; blue swaps to cyan in dark mode where indigo vanishes */
-.exp ol > li:nth-child(1) h3 { color: var(--indigo); }
-:root[data-theme='dark'] .exp ol > li:nth-child(1) h3 { color: var(--cyan); }
-.exp ol > li:nth-child(2) h3 { color: var(--watermelon); }
-.exp ol > li:nth-child(4) h3 { color: var(--teal); }
-
 /* Skill text sits mid-card so the next card sliding up doesn't cover it */
 .card-inner > div { align-self: center; }
 
 /* Footer reads "with JOSHSIG", continuing the WORK above it */
 footer h2 .with { display: block; position: relative; top: -9vh; font: italic 700 clamp(1.4rem, 3.2vw, 3.2rem) var(--font-sub); letter-spacing: 0; text-transform: none; color: var(--ink); line-height: 1; }
 
-/* Experience entries slide in sideways, alternating left and right */
-.exp { overflow-x: clip; }
+/* Experience: near-full-screen coloured cards like the skills. On phones and tablets (or with reduced motion, or without scroll-driven animation) they sit in a row that scrolls sideways,
+   each sticking at the left while the next slides over it. */
+.exp { background: var(--bg-alt); padding: 16vh 0 14vh; }
+.exp h2 { font-size: clamp(3rem, 9vw, 9rem); color: var(--tangerine); margin: 0 5vw 6vh; }
+.exp-scroll { --w: 92vw; position: relative; overflow-x: auto; scrollbar-width: none; scroll-timeline: --exp inline; }
+.exp-scroll::-webkit-scrollbar { display: none; }
+/* Full-width track so cards stay stuck to the end; the right padding lets the last card reach the same spot */
+.exp-track { list-style: none; margin: 0; width: max-content; padding: 0 calc(96vw - var(--w)) 2rem 4vw; display: flex; gap: 3vw; }
+/* Snap points stand apart from the cards, whose own positions move as they stick */
+.exp-snap { position: absolute; left: calc(var(--i) * (var(--w) + 3vw)); width: 1px; height: 1px; scroll-snap-align: start; }
+/* Lenis's stylesheet contains both directions here, which traps vertical swipes on the cards */
+.lenis .exp-scroll[data-lenis-prevent-horizontal] { overscroll-behavior-y: auto; }
+.exp-card { position: sticky; left: 4vw; flex: 0 0 var(--w); height: 88vh; border-radius: 18px; padding: 3vw 4vw; display: flex; flex-direction: column; gap: 1.5rem; overflow: hidden; transform-origin: left center; }
+.exp-years { font: 700 1rem var(--font-sub); }
+.exp-card figure { flex: 1 1 0; min-height: 16vh; overflow: hidden; border-radius: 10px; } /* takes whatever height the text leaves */
+.exp h3 { margin: 0; font: 800 clamp(2rem, 5vw, 4.5rem)/0.95 var(--font-display); letter-spacing: -0.03em; text-transform: uppercase; }
+.exp-where { margin: 0.75rem 0 1rem; font: 700 1.1rem var(--font-sub); opacity: 0.8; }
+.exp ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; max-width: 90ch; font-size: 1.05rem; line-height: 1.4; }
+/* Pinned: each scroll screen slides the next card in from the right over the last, which shrinks and darkens like the skill cards.
+   The title drifts left slower than the cards, and each photo drifts inside its frame like the skill photos.
+   Desktop only: App.tsx moves it all in the same Lenis loop as the skill cards, and turns sideways wheel gestures into the same scroll. */
+@supports (animation-timeline: view()) {
+  @media (width > 760px) and (not (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+    .exp { padding-top: 0; }
+    .exp-run { height: calc(var(--n) * 100vh); }
+    .exp-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding-top: 8vh; }
+    .exp h2 { margin-bottom: 4vh; }
+    .exp-scroll { display: contents; }
+    .exp-snap { display: none; }
+    .exp-track { position: relative; flex: 1; width: auto; padding: 0; display: block; }
+    .exp-card { position: absolute; inset: 0 4vw 4vh; height: auto; }
+    .exp-card figure { position: relative; }
+    .exp-card img { position: absolute; inset: 0 -20%; width: 140%; }
+  }
+}
+/* Swiped row: a covered card shrinks and darkens as on desktop, run by the browser from the row's own scroll */
+@supports (animation-timeline: view()) {
+  @media ((max-width: 760px) or (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
+    .exp-card, .exp-card::after { animation: exp-under linear both; animation-timeline: --exp;
+      animation-range: calc(var(--i) / (var(--n) - 1) * 100%) calc((var(--i) + 1) / (var(--n) - 1) * 100%); }
+    .exp-card::after { content: ''; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; animation-name: exp-dim; }
+  }
+}
+@keyframes exp-under { to { scale: 0.9; rotate: -2deg; } }
+@keyframes exp-dim { to { opacity: 0.6; } }
+/* Skill-card reveals turned sideways: text slides in from the right, photos wipe right to left */
 @media (prefers-reduced-motion: no-preference) {
-  .exp ol > li[data-reveal] { transform: translateX(-14vw); }
-  .exp ol > li[data-reveal]:nth-child(even) { transform: translateX(14vw); }
-  .exp ol > li[data-reveal].in { transform: none; }
+  .exp-card [data-reveal]:not([data-reveal='clip']) { transform: translateX(48px); }
+  .exp-card [data-reveal]:not([data-reveal='clip']).in { transform: none; }
+  .exp-card [data-reveal='clip'] > img { clip-path: inset(0 0 0 100%); }
+  .exp-card [data-reveal='clip'].in > img { clip-path: inset(0); }
+}
+@media (max-width: 760px) {
+  .exp-card { padding: 6vw; gap: 1rem; }
+  .exp h3 { font-size: 8vw; }
+  .exp ul { font-size: 0.9rem; gap: 0.3rem; }
+}
+
+/* Skills header, above the sticky cards */
+.stack-title { font-size: clamp(3rem, 9vw, 9rem); color: var(--tangerine); padding: 16vh 5vw 4vh; }
+/* Wider than a phone: the title reads bottom to top in a rail beside the cards; App.tsx drifts it with `translate` */
+@media (width > 760px) {
+  .stack { position: relative; padding-left: 12vw; }
+  .stack .card { padding-left: 0; }
+  .stack .card-inner h2 { font-size: min(8.7vw, 9.6rem); } /* the rail narrows the cards; this keeps the photos their old width */
+  .stack-rail { position: absolute; inset: 0 auto 0 0; width: 12vw; }
+  .stack-title { position: sticky; top: 0; width: 100%; height: 100vh; padding: 0; display: grid; place-content: center; writing-mode: vertical-rl; rotate: 180deg; font-size: min(9vw, 16vh); }
 }
 
 /* About: paragraph beside a photo that wipes in and drifts inside its frame */
@@ -325,9 +408,11 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
 @media (max-width: 760px), (pointer: coarse) {
   img { will-change: auto; } /* one GPU layer per image costs more than it buys without parallax */
   .scrollbar { display: none; }
+  .exp-scroll { --w: 88vw; scroll-snap-type: x mandatory; } /* not on desktop: it pulls single wheel notches back */
+  /* Drops the desktop loop's inline styles if the window shrinks to this size */
+  .exp h2, .stack-title, .exp-card, .exp-card img { transform: none !important; translate: none !important; filter: none !important; visibility: visible !important; }
 }
 @media (max-width: 760px) {
-  .hero h1 { font-size: 14vw; } /* the 4rem floor pushed SIGURDSON past the screen edge */
   .card { height: 100svh; } /* svh: the address bar no longer hides the card's bottom */
   .card-inner { padding: 16vw 6vw 6vw; } /* clears the 01–04 number */
   .card-inner h2 { font-size: 10vw; }
@@ -338,12 +423,12 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
   .layers .b { width: 66vw; height: 66vw; align-self: flex-end; }
   .layers .c { width: 72vw; height: 88vw; }
   .note { position: relative; left: auto; bottom: auto; font-size: 1.2rem; }
-  /* WORK drifts up through the section and reaches the top of the screen (just under the buttons) as the section ends.
+  /* WORK drifts down with the scroll and is still in the strip above the footer when the page ends.
      Scroll-driven, so the browser runs it with the scroll itself: no JS and no stutter. Unsupported browsers keep it centred. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .layers { view-timeline: --work; }
-      .giant { place-items: start center; padding-top: 5rem; animation: work-drift linear both; animation-timeline: --work; animation-range: entry 0% contain 100%; }
+      .giant { place-items: start center; padding-top: 5rem; animation: work-drift linear both; animation-timeline: --work; animation-range: entry 0% exit 80%; }
     }
   }
   .p-head h1 { font-size: 12vw; }
@@ -370,5 +455,6 @@ footer h2 .with { display: block; position: relative; top: -9vh; font: italic 70
   5% { transform: translateY(-0.18em) scale(1.12); color: var(--tangerine); }
 }
 
-/* % is of .giant's own height, which is the section's: lands its top on the screen top when the section's bottom meets the screen bottom */
-@keyframes work-drift { to { translate: 0 calc(100% - 100svh); } }
+/* % is of .giant's own height, which is the section's. The 80vh footer leaves 20vh of the section on screen at the page's end;
+   5rem cancels .giant's top padding, so WORK lands at the top of that strip. */
+@keyframes work-drift { to { translate: 0 calc(100% - 20vh - 5rem); } }

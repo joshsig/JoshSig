@@ -5,6 +5,15 @@ const u = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&f
 // shortcut: galleries are picsum placeholders, swap in real screenshots per project.
 const gallery = (id: string) => [1, 2, 3, 4].map((n) => img(`${id}-${n}`, 1400, 1000))
 
+// Menu and hero buttons. Ids match the section ids on the home page.
+export const sections = [
+  { id: 'about', title: 'About' },
+  { id: 'experience', title: 'Experience' },
+  { id: 'skills', title: 'Skills' },
+  { id: 'work', title: 'Work' },
+  { id: 'contact', title: 'Contact' },
+]
+
 export type Project = { id: string; title: string; stack: string; intro: string; hero: string; github: string; live?: string; gallery: string[] }
 
 // Exactly three: the home page's layered section has three slots. The first is the large featured tile.

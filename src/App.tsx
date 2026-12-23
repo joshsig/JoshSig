@@ -13,6 +13,8 @@ const root = document.documentElement
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 // Phones and tablets scroll natively, so JS transforms trail the compositor and stutter: no parallax or card shrink there
 const mobile = matchMedia('(max-width: 760px), (pointer: coarse)')
+// Experience pins only on desktop where the browser has scroll timelines (index.css); elsewhere it's a plain sideways row
+const pinsExp = CSS.supports('animation-timeline: view()')
 
 // One loop moves everything; measuring the parent keeps transforms from feeding back.
 function update() {
@@ -31,6 +33,29 @@ function update() {
     const inner = card.firstElementChild as HTMLElement
     inner.style.transform = `scale(${1 - t * 0.1}) rotate(${t * -2}deg)`
     inner.style.filter = `brightness(${1 - t * 0.6})`
+  })
+  // Skills: the sideways title climbs its rail while the cards stack, like the Experience title turned upright
+  const stack = document.querySelector<HTMLElement>('.stack')
+  if (stack) {
+    const s = stack.getBoundingClientRect()
+    const t = Math.min(1, Math.max(0, -s.top / (s.height - vh)))
+    stack.querySelector<HTMLElement>('.stack-title')!.style.translate = `0 ${25 - 50 * t}vh`
+  }
+  // Experience: the skill cards' motion turned sideways. p counts cards landed, 0 to n-1, across the pinned run.
+  const run = document.querySelector<HTMLElement>('.exp-run')
+  if (!run || !pinsExp) return
+  const r = run.getBoundingClientRect()
+  const exp = run.querySelectorAll<HTMLElement>('.exp-card')
+  const last = exp.length - 1
+  const p = Math.min(1, Math.max(0, -r.top / (r.height - vh))) * last
+  run.querySelector<HTMLElement>('h2')!.style.translate = `${30 - (60 * p) / last}vw`
+  exp.forEach((card, i) => {
+    const enter = Math.min(1, Math.max(0, i - p)) // 1 = waiting off the right edge, 0 = landed
+    const under = Math.min(1, Math.max(0, p - i)) // 0 = on top, 1 = fully under the next card
+    card.style.transform = `translate3d(${enter * 100}vw, 0, 0) scale(${1 - under * 0.1}) rotate(${under * -2}deg)`
+    card.style.filter = under ? `brightness(${1 - under * 0.6})` : ''
+    card.style.visibility = p - i >= 2 ? 'hidden' : '' // two down it sits exactly behind the card above
+    card.querySelector<HTMLElement>('img')!.style.transform = `translate3d(${enter * -15}vw, 0, 0)`
   })
 }
 
@@ -51,6 +76,19 @@ function Site() {
     if (navOpen) lenis?.stop()
     else lenis?.start()
   }, [navOpen, lenis])
+
+  // Sideways wheel or trackpad over the pinned Experience cards moves them too, stopping at the first and last card
+  useEffect(() => lenis?.on('virtual-scroll', ({ deltaX, deltaY, event }) => {
+    if (reduced || mobile.matches || !pinsExp || event.type !== 'wheel' || Math.abs(deltaX) <= Math.abs(deltaY)) return
+    const run = (event.target as Element).closest('.exp-run')
+    if (!run) return
+    const r = run.getBoundingClientRect()
+    const start = Math.ceil(lenis.scroll + r.top), end = Math.floor(lenis.scroll + r.bottom - innerHeight)
+    if (lenis.targetScroll < start - 1 || lenis.targetScroll > end + 1) return // not pinned
+    event.preventDefault() // no browser back/forward swipe
+    Object.assign(event, { lenisStopPropagation: true }) // Lenis would add the gesture's stray vertical part
+    lenis.scrollTo(Math.min(end, Math.max(start, lenis.targetScroll + deltaX)), { programmatic: false, lerp: lenis.options.lerp })
+  }), [lenis])
 
   // section: a home-page anchor to land on, from the menu
   const go = (next: string | null, push: boolean, section?: string) => {
@@ -93,12 +131,10 @@ function Site() {
   useEffect(() => {
     const reveal = (entries: IntersectionObserverEntry[]) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in') })
     const show = new IntersectionObserver(reveal, { rootMargin: '-8% 0px -8% 0px' })
-    // Phones: Experience entries are tall, so wait until one is 30% up the screen before it slides in
-    const showLate = new IntersectionObserver(reveal, { rootMargin: '-8% 0px -30% 0px' })
     const hide = new IntersectionObserver((entries) => entries.forEach((e) => { if (!e.isIntersecting) e.target.classList.remove('in') }),
       { rootMargin: '80px 0px 80px 0px' })
-    document.querySelectorAll('[data-reveal]').forEach((el) => { (mobile.matches && el.closest('.exp') ? showLate : show).observe(el); hide.observe(el) })
-    return () => { show.disconnect(); showLate.disconnect(); hide.disconnect() }
+    document.querySelectorAll('[data-reveal]').forEach((el) => { show.observe(el); hide.observe(el) })
+    return () => { show.disconnect(); hide.disconnect() }
   }, [current])
 
   const goRef = useRef(go)
@@ -119,7 +155,7 @@ function Site() {
       onOpen={(id) => go(id, true)}
     />
   ) : (
-    <Home morphId={morphId} onOpen={(id) => go(id, true)} />
+    <Home morphId={morphId} onOpen={(id) => go(id, true)} onGo={(section) => go(null, true, section)} />
   )
   return (
     <>

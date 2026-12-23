@@ -5,9 +5,19 @@ type Props = { project: Project; onBack: () => void; onOpen: (id: string) => voi
 export default function ProjectPage({ project: p, onBack, onOpen }: Props) {
   const next = projects[(projects.findIndex((x) => x.id === p.id) + 1) % projects.length]
   const [g1, g2, g3, g4, g5, g6] = p.gallery
+  // Click: the arrow darts off to the left, then the page goes. 180ms is short enough not to feel like lag.
+  const back = (btn: HTMLElement) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onBack()
+    btn.querySelector('svg')!.animate([{ translate: '0' }, { translate: '-140% 0', opacity: 0 }], { duration: 180, easing: 'cubic-bezier(0.5, 0, 0.9, 0.4)', fill: 'forwards' })
+    setTimeout(onBack, 180)
+  }
   return (
     <article className="project">
-      <button className="back" onClick={onBack}>← Back</button>
+      <button className="back" aria-label="Back" onClick={(e) => back(e.currentTarget)}>
+        <svg className="back-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path className="back-shaft" d="M5 12H19" /><path className="back-head" d="M11 6L5 12L11 18" />
+        </svg>
+      </button>
 
       <header className="p-hero">
         <img src={p.hero} alt={p.title} style={{ viewTransitionName: 'project-hero' }} />

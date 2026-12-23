@@ -1,15 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { img } from './projects'
+import { img, sections as pages } from './projects'
 
-// Ids match the section ids on the home page.
-const sections = [
-  { id: 'home', title: 'Home' },
-  { id: 'about', title: 'About' },
-  { id: 'experience', title: 'Experience' },
-  { id: 'skills', title: 'Skills' },
-  { id: 'work', title: 'Work' },
-  { id: 'contact', title: 'Contact' },
-].map((s) => ({ ...s, image: img(s.id === 'home' ? 'hero' : `nav-${s.id}`, 2000, 1400) }))
+const sections = pages.map((s) => ({ ...s, image: img(s.id === 'home' ? 'hero' : `nav-${s.id}`, 2000, 1400) }))
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 

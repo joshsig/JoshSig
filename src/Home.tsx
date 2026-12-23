@@ -1,27 +1,35 @@
-import type { MouseEvent } from 'react'
-import { img, projects } from './projects'
+import { useEffect, useRef, type MouseEvent } from 'react'
+import { img, projects, sections } from './projects'
 
 // No employer names on purpose: roles and the work handled only.
 const experience = [
-  { years: '2026 – Now', role: 'Innovation & Technology Lead', where: 'Multi-office design firm',
+  { years: '2026 – Now', role: 'Innovation & Technology Lead', seed: 'design-office', where: 'Multi-office design firm',
     points: [
       'Own the technology roadmap: evaluate, recommend and roll out tools across three offices.',
       'Design and build in-house software: dashboards, reporting, portals and document automation.',
       'Put AI to work on proposals, meeting summaries, reports and repetitive admin.',
       'Integrate the firm’s platforms, and lead software rollouts, staff training and support.',
     ] },
-  { years: '2025 – 2026', role: 'Software Developer & Financial Analyst', where: 'Real estate investment group',
+  { years: '2025 – 2026', role: 'Software Developer & Financial Analyst', seed: 'real-estate', where: 'Real estate investment group',
     points: [
       'Led in-house web application development for cross-functional teams.',
       'Set the design language and brand; shipped the website, project management system, CMS and internal tools at zero platform cost.',
       'Built financial models, underwriting and investment analyses for multi-family residential and commercial developments.',
       'Ran insurance for a multi-province property portfolio, saving into six figures within a year.',
     ] },
-  { years: '2023 – 2025', role: 'Technical Assistant', where: 'University research lab',
+  { years: '2023 – 2025', role: 'Technical Assistant', seed: 'research-lab', where: 'University research lab',
     points: [
       'Wrote Python tools that turn raw participant data into structured research data.',
       'Deployed a study web app (JavaScript, lab.js, Firebase, GitHub Pages) with real-time data collection.',
     ] },
+]
+const education = { years: '2019 – 2025', role: 'B.Sc. Computer Science', seed: 'university', where: 'University of Manitoba · Minor in Business and Management', points: [] as string[] }
+// Experience card colours, in the skill cards' order
+const tones = [
+  { bg: 'var(--teal)', fg: 'var(--cyan)' },
+  { bg: 'var(--indigo)', fg: 'var(--tangerine)' },
+  { bg: 'var(--cyan)', fg: 'var(--indigo)' },
+  { bg: 'var(--tangerine)', fg: 'var(--indigo)' },
 ]
 const skills = [
   { title: 'Software', text: 'React, TypeScript, Python, Node.js, SQL. Architecture through deployment.', bg: 'var(--teal)', fg: 'var(--cyan)', seed: 'software' },
@@ -55,28 +63,76 @@ function Curve({ d, fill, top = false }: { d: string; fill: string; top?: boolea
   )
 }
 
-type Props = { morphId: string | null; onOpen: (id: string) => void }
+// Split-flap board: each letter flips through the alphabet in order and lands on its own letter.
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+let flapped = false // once per visit: coming back from a project page shows the name settled
+function splitFlap(h1: HTMLElement) {
+  const spans = [...h1.querySelectorAll<HTMLElement>('.word > span')]
+  spans.forEach((el, i) => {
+    const final = el.textContent!
+    const end = ABC.indexOf(final.toUpperCase())
+    if (end < 0) return
+    let step = 12 + Math.floor(Math.random() * 10) // flips left before landing
+    const show = () => {
+      el.dataset.prev = el.textContent!
+      el.textContent = step ? ABC[(end - step + 52) % 26] : final
+      // the old top half falls over the hinge, uncovering the new letter
+      el.animate([{ opacity: 1, transform: 'rotateX(0)' }, { opacity: 1, transform: 'rotateX(-90deg)' }], { duration: 60, easing: 'ease-in', pseudoElement: '::before' })
+    }
+    const tick = () => { step--; show(); if (step) setTimeout(tick, 65) }
+    show() // first card shows at once, so nothing blank flashes when the loader lifts
+    setTimeout(tick, 120 + i * 70) // board ripples left to right
+  })
+}
 
-export default function Home({ morphId, onOpen }: Props) {
+type Props = { morphId: string | null; onOpen: (id: string) => void; onGo: (section: string) => void }
+
+export default function Home({ morphId, onOpen, onGo }: Props) {
   const open = (id: string) => (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return // let new-tab clicks through
     e.preventDefault()
     onOpen(id)
   }
+  const name = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (flapped || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const root = document.documentElement
+    const go = () => { flapped = true; splitFlap(name.current!) }
+    if (root.classList.contains('loaded')) return go()
+    const mo = new MutationObserver(() => { if (root.classList.contains('loaded')) { mo.disconnect(); go() } })
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] })
+    return () => mo.disconnect()
+  }, [])
   return (
     <>
       <section id="home" className="hero">
         <div className="layer hero-bg"><img data-speed="-0.35" src="/hero.webp" alt="" /></div>
         <div className="layer center">
-          <h1 data-speed="0.15" aria-label="Josh Sigurdson">
-            {['Josh', 'Sigurdson'].map((word, w) => (
-              <span key={word} className="word" aria-hidden="true">
-                {[...word].map((ch, i) => <span key={i} style={{ '--i': w * 4 + i } as React.CSSProperties}>{ch}</span>)}
-              </span>
-            ))}
-          </h1>
+          <div className="hero-mid" data-speed="0.15">
+            {/* Tears the hero buttons' soft puffs into wispy vapour: noise bends the edges, then thins the body */}
+            <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+              <filter id="cloud" x="-20%" y="-30%" width="140%" height="160%" colorInterpolationFilters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.025 0.04" numOctaves="4" seed="7" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G" result="torn" />
+                <feColorMatrix in="noise" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 2.4 0 -0.25" result="thin" />
+                <feComposite in="torn" in2="thin" operator="in" />
+                <feGaussianBlur stdDeviation="1.2" />
+              </filter>
+            </svg>
+            <nav className="hero-nav" aria-label="Sections" data-flash="off">
+              {sections.filter((x) => x.id !== 'home').map((x) => (
+                <a key={x.id} href={`/#${x.id}`} onClick={(e) => { e.preventDefault(); onGo(x.id) }}>{x.title}</a>
+              ))}
+            </nav>
+            <h1 ref={name} aria-label="Josh Sigurdson">
+              {['Josh', 'Sigurdson'].map((word) => (
+                <span key={word} className="word" aria-hidden="true">
+                  {[...word].map((ch, i) => <span key={i}>{ch}</span>)}
+                </span>
+              ))}
+            </h1>
+          </div>
         </div>
-        <div className="layer bottom"><p data-speed="0.5">Software · Automation · Finance</p></div>
         <p className="credit">Photo: Josh Sigurdson · Lauterbrunnen, Switzerland, 2022</p>
         <Curve d={toRight} fill="var(--bg)" />
       </section>
@@ -93,31 +149,33 @@ export default function Home({ morphId, onOpen }: Props) {
         <Curve d={toRightWave} fill="var(--bg-alt)" />
       </section>
 
-      <section id="experience" className="exp">
-        <h2 data-reveal>Experience</h2>
-        <ol>
-          {experience.map((x) => (
-            <li key={x.role} data-reveal data-flash="off">
-              <span className="exp-years">{x.years}</span>
-              <div data-flash>
-                <h3>{x.role}</h3>
-                <p className="exp-where">{x.where}</p>
-                <ul>{x.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
-              </div>
-            </li>
-          ))}
-          <li data-reveal data-flash="off">
-            <span className="exp-years">2019 – 2025</span>
-            <div data-flash>
-              <h3>B.Sc. Computer Science</h3>
-              <p className="exp-where">University of Manitoba · Minor in Business and Management</p>
-            </div>
-          </li>
-        </ol>
+      <section id="experience" className="exp" style={{ '--n': experience.length + 1 } as React.CSSProperties}>
+        <div className="exp-run">
+          <div className="exp-pin">
+          <h2 data-reveal>Experience</h2>
+          <div className="exp-scroll" data-lenis-prevent-horizontal>
+          {[...experience, education].map((x, i) => <span key={x.role} className="exp-snap" style={{ '--i': i } as React.CSSProperties} />)}
+          <ol className="exp-track">
+            {[...experience, education].map((x, i) => (
+              <li key={x.role} className="exp-card" style={{ '--i': i, background: tones[i % tones.length].bg, color: tones[i % tones.length].fg } as React.CSSProperties}>
+                <span className="exp-years">{x.years}</span>
+                <figure data-reveal="clip"><img src={img(x.seed, 1600, 900)} alt="" decoding="async" /></figure>
+                <div data-flash>
+                  <h3 data-reveal>{x.role}</h3>
+                  <p className="exp-where" data-reveal style={{ '--i': 1 } as React.CSSProperties}>{x.where}</p>
+                  {x.points.length > 0 && <ul data-reveal style={{ '--i': 2 } as React.CSSProperties}>{x.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
+                </div>
+              </li>
+            ))}
+          </ol>
+          </div>
+          </div>
+        </div>
         <Curve d={arch} fill="var(--bg)" />
       </section>
 
       <section id="skills" className="stack">
+        <div className="stack-rail"><h2 className="stack-title" data-reveal>Skills</h2></div>
         {skills.map((c, i) => (
           <div key={c.title} className="card">
             <div className="card-inner" style={{ background: c.bg, color: c.fg }}>
@@ -131,7 +189,7 @@ export default function Home({ morphId, onOpen }: Props) {
 
       <section id="work" className="layers">
         <Curve d={hangToCentre} fill="var(--bg)" top />
-        <div className="giant"><span data-speed="-0.6">WORK</span></div>
+        <div className="giant"><span data-speed="-0.8">WORK</span></div>
         {projects.map((p, i) => (
           <a key={p.id} href={`/project/${p.id}`} onClick={open(p.id)} className={`project-link ${depth[i].cls}`}>
             <img data-speed={depth[i].speed} src={p.hero} alt={p.title}
